@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 
-var PILOT = ['hip-thrust', 'dead-bug', 'goblet-squat'];
+var PILOT = ['band-lateral-walk', 'bench-press', 'bird-dog', 'bridge-march', 'bulgarian-split-squat', 'cat-cow', 'dead-bug', 'glute-bridge', 'goblet-squat', 'hip-thrust', 'one-arm-row', 'rdl', 'single-leg-bridge', 'step-up'];
 var PAUSE_LABEL = 'Pause animation', PLAY_LABEL = 'Play animation';
 
 function hasVideo(id) { return PILOT.indexOf(id) >= 0; }
@@ -73,12 +73,31 @@ function ensureSrc(v) {
   if (!v.getAttribute('src') && v.getAttribute('data-src')) { v.setAttribute('src', v.getAttribute('data-src')); v.preload = 'metadata'; try { v.load(); } catch (e) {} }
 }
 
-/* play() that tolerates rejected autoplay (stay paused, toggle shows ▶) and real failures (fall back to still). */
+/* Should this video be running right now? */
+function wanted(v) {
+  return !!v.getAttribute('src') && v.getAttribute('data-userpaused') !== '1' && !v.__gbFar && !reducedMotion() && !(doc && doc.hidden);
+}
+/* Idempotent nudge: safe to call from any event that might let a stalled or refused autoplay start. */
+function kick(v) { if (v.isConnected !== false && v.paused && wanted(v)) tryPlay(v); }
+function kickAll() { Array.prototype.forEach.call(doc.querySelectorAll('video[data-mv]'), kick); }
+
+/* Autoplay refused (data saver, battery saver, browser setting): big tap target over the picture. */
+function showTap(v) {
+  var w = wrapOf(v); if (!w || w.querySelector('[data-mv-tap]')) return;
+  var b = doc.createElement('button');
+  b.type = 'button'; b.className = 'mv-tap'; b.setAttribute('data-mv-tap', ''); b.setAttribute('aria-label', 'Tap to play animation');
+  b.innerHTML = '<span>▶ Tap to play</span>';
+  w.appendChild(b);
+}
+function hideTap(v) { var w = wrapOf(v), b = w && w.querySelector('[data-mv-tap]'); if (b) w.removeChild(b); }
+
+/* play() that tolerates rejected autoplay (offer tap-to-play) and real failures (fall back to still). */
 function tryPlay(v) {
   var p;
+  v.muted = true; // autoplay policy looks at the property, not just the attribute
   try { p = v.play(); } catch (e) { p = null; }
   if (p && p.catch) p.catch(function (err) {
-    if (err && err.name === 'NotAllowedError') { syncToggle(v); return; }
+    if (err && err.name === 'NotAllowedError') { syncToggle(v); showTap(v); return; }
     if (err && err.name === 'AbortError') { syncToggle(v); return; } // interrupted by a pause/seek/reload; not a failure
     fallbackToStill(v);
   });
@@ -86,11 +105,13 @@ function tryPlay(v) {
 
 function bind(v) {
   if (v.__gbBound) return; v.__gbBound = true;
-  v.muted = true; // the muted attribute set through innerHTML does not always set the property
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; // set as properties: innerHTML attributes are not always enough
   v.addEventListener('error', function () { fallbackToStill(v); });
+  v.addEventListener('loadeddata', function () { kick(v); });
+  v.addEventListener('canplay', function () { kick(v); });
   v.addEventListener('play', function () { syncToggle(v); });
   v.addEventListener('pause', function () { syncToggle(v); });
-  v.addEventListener('playing', function () { syncToggle(v); cacheOnce(v.getAttribute('data-mv')); });
+  v.addEventListener('playing', function () { hideTap(v); syncToggle(v); cacheOnce(v.getAttribute('data-mv')); });
   syncToggle(v);
 }
 
@@ -107,17 +128,19 @@ function cacheOnce(id) {
   } catch (e) { askedCache[id] = false; }
 }
 
+/* Offscreen pausing only matters when there are many videos (Library). With a handful, keep them all
+   running: pausing offscreen ones raced with autoplay and left a clip stuck at 0s. */
+var MANY = 12; // a workout day has fewer than this
 function onIntersect(entries) {
+  var many = doc.querySelectorAll('video[data-mv]').length > MANY;
   entries.forEach(function (en) {
     var v = en.target; if (!v.isConnected) return;
-    if (en.isIntersecting) {
-      if (v.getAttribute('data-userpaused') === '1' || reducedMotion() || !v.getAttribute('src')) return;
-      tryPlay(v);
-    } else if (!v.paused) v.pause();
+    v.__gbFar = many && !en.isIntersecting;
+    if (v.__gbFar) { if (!v.paused) v.pause(); } else kick(v);
   });
 }
 
-/* Call after any render that may contain pilot videos. */
+/* Call after any render that may contain demo videos. */
 function scan(scope) {
   scope = scope || doc; if (!scope.querySelectorAll) return;
   var vids = Array.prototype.slice.call(scope.querySelectorAll('video[data-mv]'));
@@ -125,7 +148,7 @@ function scan(scope) {
   vids.forEach(function (v) {
     bind(v);
     if (red && v.getAttribute('src') && !v.paused) { v.setAttribute('data-userpaused', '1'); v.pause(); }
-    if (!io && !red && v.getAttribute('src') && v.getAttribute('data-userpaused') !== '1') tryPlay(v); // no IntersectionObserver: just play
+    else kick(v);
   });
   if (io) { // re-observe only what is in the document so replaced (detached) videos are not retained
     io.disconnect();
@@ -136,7 +159,7 @@ function scan(scope) {
 function onToggle(b) {
   var w = b.closest('.mvwrap'), v = w && w.querySelector('video[data-mv]'); if (!v) return;
   if (!v.paused && !v.ended) { v.setAttribute('data-userpaused', '1'); v.pause(); }
-  else { v.removeAttribute('data-userpaused'); ensureSrc(v); tryPlay(v); }
+  else { v.removeAttribute('data-userpaused'); v.__gbFar = false; ensureSrc(v); tryPlay(v); }
 }
 
 function onMotionPref() {
@@ -149,16 +172,18 @@ function onMotionPref() {
 
 function init() {
   if (!doc || !doc.addEventListener) return;
-  if ('IntersectionObserver' in root) io = new root.IntersectionObserver(onIntersect, { threshold: 0.35 });
-  doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-mv-toggle]'); if (b) { e.preventDefault(); onToggle(b); } });
+  if ('IntersectionObserver' in root) io = new root.IntersectionObserver(onIntersect, { rootMargin: '200px 0px', threshold: 0 });
+  doc.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-mv-toggle],[data-mv-tap]');
+    if (b) { e.preventDefault(); onToggle(b); } else kickAll(); // any tap is a user gesture: retry refused autoplay
+  });
+  doc.addEventListener('touchend', function (e) { if (!(e.target.closest && e.target.closest('.mvwrap'))) kickAll(); }, { passive: true });
+  if (root.addEventListener) { root.addEventListener('pageshow', kickAll); root.addEventListener('focus', kickAll); }
   try { mql = root.matchMedia('(prefers-reduced-motion: reduce)'); (mql.addEventListener ? mql.addEventListener('change', onMotionPref) : mql.addListener && mql.addListener(onMotionPref)); } catch (e) {}
-  // tab hidden → pause everything; visible → onIntersect resumes via observer re-fire
+  // tab hidden → pause everything; visible again → resume
   doc.addEventListener('visibilitychange', function () {
-    var vids = doc.querySelectorAll('video[data-mv]');
-    Array.prototype.forEach.call(vids, function (v) {
-      if (doc.hidden) { if (!v.paused) v.pause(); }
-      else if (io && v.getAttribute('data-userpaused') !== '1' && !reducedMotion() && v.getAttribute('src')) { io.unobserve(v); io.observe(v); }
-    });
+    if (!doc.hidden) { kickAll(); return; }
+    Array.prototype.forEach.call(doc.querySelectorAll('video[data-mv]'), function (v) { if (!v.paused) v.pause(); });
   });
 }
 

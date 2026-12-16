@@ -79,6 +79,8 @@ button,.btn{font:inherit}
 .mvwrap.lib{max-width:300px;margin:0 auto 8px}
 .mvwrap.zoomv video{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#fff;border:1px solid var(--ink);display:block}
 .mv-toggle{position:absolute;right:4px;bottom:4px;min-width:28px;height:28px;padding:0 6px;border-radius:99px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font-size:11px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.mv-tap{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;border:0;padding:0;background:rgba(0,0,0,.18);cursor:pointer;border-radius:12px}
+.mv-tap span{background:var(--bg);color:var(--ink);border:1.5px solid var(--ink);border-radius:99px;padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap}
 .mv-toggle:focus-visible{outline:3px solid var(--lav-deep);outline-offset:2px}
 .mvwrap.lib .mv-toggle{right:8px;bottom:8px;min-width:32px;height:32px;font-size:13px}
 .ex.compact .thumb{width:68px;height:68px}
