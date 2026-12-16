@@ -91,6 +91,15 @@ function showTap(v) {
 }
 function hideTap(v) { var w = wrapOf(v), b = w && w.querySelector('[data-mv-tap]'); if (b) w.removeChild(b); }
 
+/* A media error can be transient (the service worker switching a clip from network to cache mid-stream):
+   reload once before giving up and showing the still. */
+function recover(v) {
+  if (v.__gbRetried || !v.getAttribute('src')) { fallbackToStill(v); return; }
+  v.__gbRetried = true;
+  try { v.load(); } catch (e) {}
+  kick(v);
+}
+
 /* play() that tolerates rejected autoplay (offer tap-to-play) and real failures (fall back to still). */
 function tryPlay(v) {
   var p;
@@ -99,6 +108,7 @@ function tryPlay(v) {
   if (p && p.catch) p.catch(function (err) {
     if (err && err.name === 'NotAllowedError') { syncToggle(v); showTap(v); return; }
     if (err && err.name === 'AbortError') { syncToggle(v); return; } // interrupted by a pause/seek/reload; not a failure
+    if (v.error || v.__gbRetried) return; // the 'error' listener handles it (and may already be reloading)
     fallbackToStill(v);
   });
 }
@@ -106,12 +116,12 @@ function tryPlay(v) {
 function bind(v) {
   if (v.__gbBound) return; v.__gbBound = true;
   v.muted = true; v.defaultMuted = true; v.playsInline = true; // set as properties: innerHTML attributes are not always enough
-  v.addEventListener('error', function () { fallbackToStill(v); });
+  v.addEventListener('error', function () { recover(v); });
   v.addEventListener('loadeddata', function () { kick(v); });
   v.addEventListener('canplay', function () { kick(v); });
   v.addEventListener('play', function () { syncToggle(v); });
   v.addEventListener('pause', function () { syncToggle(v); });
-  v.addEventListener('playing', function () { hideTap(v); syncToggle(v); cacheOnce(v.getAttribute('data-mv')); });
+  v.addEventListener('playing', function () { v.__gbRetried = false; hideTap(v); syncToggle(v); cacheOnce(v.getAttribute('data-mv')); });
   syncToggle(v);
 }
 
@@ -130,7 +140,7 @@ function cacheOnce(id) {
 
 /* Offscreen pausing only matters when there are many videos (Library). With a handful, keep them all
    running: pausing offscreen ones raced with autoplay and left a clip stuck at 0s. */
-var MANY = 12; // a workout day has fewer than this
+var MANY = 24; // a workout day has fewer than this (Travel · Upper has 15)
 function onIntersect(entries) {
   var many = doc.querySelectorAll('video[data-mv]').length > MANY;
   entries.forEach(function (en) {
