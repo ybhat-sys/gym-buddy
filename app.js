@@ -455,6 +455,7 @@ function render() {
   if (tab === 'workout') renderWorkout(v);
   else if (tab === 'progress') renderProgress(v);
   else if (tab === 'library') renderLibrary(v);
+  else if (tab === 'meals') window.GBMeals.render(v);
   else renderSettings(v);
   renderBar();
   MOTION.scan(v);
@@ -891,8 +892,8 @@ document.addEventListener('click', e => {
   const id = e.target.id;
   if (id === 'exp') exportJSON();
   else if (id === 'imp') $('#impfile').click();
-  else if (id === 'copy') { const txt = JSON.stringify(S, null, 2); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied'), () => toast('Copy not available — use Export')); }
-  else if (id === 'clear') { if (confirm('Delete ALL workouts and settings? Export a backup first if unsure.') && confirm('Really delete everything?')) { localStorage.removeItem(KEY); S = normalize({}); viewDay = null; progEx = null; emit('live-end'); toast('All data cleared'); render(); } }
+  else if (id === 'copy') { const txt = JSON.stringify(Object.assign({}, S, { meals: window.GBMeals.exportData() }), null, 2); (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Copied'), () => toast('Copy not available — use Export')); }
+  else if (id === 'clear') { if (confirm('Delete ALL workouts, meals and settings? Export a backup first if unsure.') && confirm('Really delete everything?')) { localStorage.removeItem(KEY); window.GBMeals.clear(); S = normalize({}); viewDay = null; progEx = null; emit('live-end'); toast('All data cleared'); render(); } }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'autorest') { S.settings.autoRest = e.target.checked; save(); }
@@ -903,9 +904,9 @@ document.addEventListener('change', e => {
       try {
         const data = JSON.parse(r.result); if (!data || !Array.isArray(data.sessions)) throw new Error('bad');
         const clean = data.sessions.filter(s => s && s.date && s.day).map(s => Object.assign({ id: uid(), entries: [] }, s));
-        openDlg('<h2 style="margin-top:0">Import backup</h2><p>Found ' + clean.length + ' sessions.</p><div class="row wrap"><button class="btn primary grow" id="i-merge">Merge with current</button><button class="btn danger grow" id="i-replace">Replace everything</button></div><button class="btn block" data-close style="margin-top:8px">Cancel</button>', root => {
-          $('#i-merge', root).addEventListener('click', () => { const have = new Set(S.sessions.map(s => s.id)); clean.forEach(s => { if (!have.has(s.id)) S.sessions.push(s); }); save(); emit('sessions-changed'); dlg.close(); render(); toast('Merged ✓'); });
-          $('#i-replace', root).addEventListener('click', () => { S = normalize({ settings: data.settings, sessions: clean }); save(); emit('sessions-changed'); dlg.close(); viewDay = null; render(); toast('Imported ✓'); });
+        openDlg('<h2 style="margin-top:0">Import backup</h2><p>Found ' + clean.length + ' sessions and ' + window.GBMeals.dayCount(data.meals) + ' days of meals.</p><div class="row wrap"><button class="btn primary grow" id="i-merge">Merge with current</button><button class="btn danger grow" id="i-replace">Replace everything</button></div><button class="btn block" data-close style="margin-top:8px">Cancel</button>', root => {
+          $('#i-merge', root).addEventListener('click', () => { const have = new Set(S.sessions.map(s => s.id)); clean.forEach(s => { if (!have.has(s.id)) S.sessions.push(s); }); window.GBMeals.importData(data.meals, false); save(); emit('sessions-changed'); dlg.close(); render(); toast('Merged ✓'); });
+          $('#i-replace', root).addEventListener('click', () => { S = normalize({ settings: data.settings, sessions: clean }); window.GBMeals.importData(data.meals, true); save(); emit('sessions-changed'); dlg.close(); viewDay = null; render(); toast('Imported ✓'); });
         });
       } catch (err) { toast('That file is not a valid Gym Buddy backup'); }
       e.target.value = '';
@@ -914,7 +915,7 @@ document.addEventListener('change', e => {
   }
 });
 function exportJSON() {
-  const out = { app: 'gym-buddy', version: 1, exportedAt: new Date().toISOString(), settings: S.settings, sessions: S.sessions };
+  const out = { app: 'gym-buddy', version: 1, exportedAt: new Date().toISOString(), settings: S.settings, sessions: S.sessions, meals: window.GBMeals.exportData() };
   const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'gym-buddy-' + dkey(new Date()) + '.json';
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('Backup exported');

@@ -3,10 +3,10 @@
    Motion pilot videos (media-demos/*.mp4) are NOT precached: on first play the page posts
    {type:'cache-media', url} and the full file is stored in MEDIA_CACHE. Cached videos are served
    with proper 206 Range responses so they play offline. MEDIA_CACHE survives version cleanup. */
-const VERSION = 'gym-buddy-v12';
+const VERSION = 'gym-buddy-v13';
 const MEDIA_CACHE = 'gym-buddy-media-v1';
 const MEDIA_RE = /\/media-demos\/[a-z0-9-]+\.mp4$/;
-const FILES = ['./', 'index.html', 'motion.js', 'app.js', 'social.js', 'firebase-config.js', 'styles.css', 'manifest.json', 'fonts/oswald.woff2',
+const FILES = ['./', 'index.html', 'motion.js', 'meals-data.js', 'meals.js', 'app.js', 'social.js', 'firebase-config.js', 'styles.css', 'manifest.json', 'fonts/oswald.woff2',
   'vendor/firebase-app.js', 'vendor/firebase-auth.js', 'vendor/firebase-firestore.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 'images/air-bike.png',
