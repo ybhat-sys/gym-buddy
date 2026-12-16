@@ -860,7 +860,7 @@ function renderLibrary(v) {
         '<h3>' + esc(e.name) + (e.flare ? ' <span class="badge warn">Skip on flare days</span>' : '') + '</h3>' + (e.caption ? '<div class="small muted"><i>' + esc(e.caption) + '</i></div>' : '') + '<ul class="cues">' + e.cues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mistake">⚠ Common mistake: ' + esc(e.mistake) + '</div></div>';
     });
   });
-  v.innerHTML = h + '<p class="footer-note">Illustrations are AI-generated guides — check against a trusted source or your physical therapist if unsure.</p>';
+  v.innerHTML = h + '<p class="footer-note">Illustrations are AI-generated guides — check against a trusted source or your physical therapist if unsure.</p><p class="powered">Powered by GoatFish</p>';
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'libq') return; const q = e.target.value.trim().toLowerCase();
@@ -884,7 +884,7 @@ function renderSettings(v) {
     '<input type="file" id="impfile" accept="application/json,.json" hidden></div>' +
     '<h2>Reset</h2><div class="card"><button class="btn danger block" id="clear">Clear all data</button></div>' +
     '<div class="banner warn small"><b>Disclaimer:</b> This app is not a substitute for a physical therapist. Stop and seek advice if pain shoots down your leg or you notice numbness or tingling.</div>' +
-    '<p class="footer-note">Gym Buddy · data stored locally in this browser (' + S.sessions.length + ' sessions)</p>';
+    '<p class="footer-note">Gym Buddy · data stored locally in this browser (' + S.sessions.length + ' sessions)</p><p class="powered">Powered by GoatFish</p>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]');
