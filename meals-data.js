@@ -17,7 +17,7 @@ window.GBMealsData = (() => {
   const CHI = n => [n, 'tsp', 'Chili powder', 'sp'];
   const PEP = [1, 'tsp', 'Black pepper', 'sp'];
 
-  /* kind: in (Indian-inspired) | gl (global) | bf (breakfast). heat: pot | oven | stove | none. */
+  /* kind: in (Indian-inspired) | gl (global) | bf (breakfast). heat: slow | pot | oven | stove | none. time = total minutes, act = hands-on. */
   const R = (id, name, icon, tint, kind, time, box, tags, heat, ing, steps, batch, extra) =>
     Object.assign({ id, name, icon, tint, kind, time, box, p: tags[0], v: tags[1], g: tags[2], f: tags[3], heat, ing, steps, cook: batch }, extra || {});
 
@@ -81,7 +81,7 @@ window.GBMealsData = (() => {
     R('meatballs', 'Turkey meatballs & zoodles', '🍝', 'peach', 'gl', 35, true, [1, 2, 0, 0.5], 'oven',
       [[1.5, 'lb', 'Ground turkey', 'mf'], [1, '', 'Eggs', 'fr'], [0.5, 'cup', 'Almond flour', 'pa'], [1, 'can', 'Crushed tomatoes (no added sugar)', 'pa'], [4, '', 'Zucchini', 'pr'], ON(1), GAR(5), OIL(2), [2, 'tsp', 'Dried oregano', 'sp'], SALT, PEP],
       ['Mix turkey, egg, almond flour, half the garlic, oregano and salt; roll 20 balls.', 'Bake at 400°F / 200°C for 18 minutes, to 165°F / 74°C.', 'Simmer onion, the rest of the garlic and tomatoes 15 minutes.', 'Turn the meatballs through the sauce.', 'Spiralise or slice zucchini; sauté 2 minutes just before eating.'],
-      'Bake turkey meatballs while the tomato sauce simmers.', { freeze: true }),
+      'Bake turkey meatballs while the tomato sauce simmers.', { act: 25, freeze: true }),
     R('shrimp', 'Shrimp & vegetable stir-fry', '🍤', 'lav', 'gl', 20, true, [1, 2, 0, 0.5], 'stove',
       [[1.5, 'lb', 'Shrimp, peeled', 'fz'], [2, '', 'Broccoli crowns', 'pr'], [2, '', 'Bell peppers', 'pr'], [8, 'oz', 'Mushrooms', 'pr'], [1, 'bunch', 'Scallions', 'pr'], GAR(4), GIN(1), LEM(1), OIL(2), CHI(0.5), SALT, PEP],
       ['Thaw and pat the shrimp dry.', 'Sear in 1 tbsp oil, 2 minutes a side; set aside.', 'Stir-fry broccoli, peppers and mushrooms on high with a splash of water.', 'Add garlic, ginger and chili for 1 minute.', 'Return shrimp; finish with lime and scallions.'],
@@ -89,7 +89,7 @@ window.GBMealsData = (() => {
     R('beefbroc', 'Beef & broccoli skillet', '🥦', 'mint', 'gl', 25, true, [1, 2, 0, 0.5], 'stove',
       [[1.5, 'lb', 'Flank or sirloin steak', 'mf'], [3, '', 'Broccoli crowns', 'pr'], [2, '', 'Carrots', 'pr'], ON(1), GAR(5), GIN(1), OIL(2), [1, 'tbsp', 'Toasted sesame oil', 'sp'], [1, 'tbsp', 'Rice vinegar (unseasoned)', 'pa'], SALT, PEP],
       ['Slice beef thinly against the grain; salt and pepper it.', 'Sear in batches in hot oil; set aside.', 'Cook onion, carrot and broccoli with a splash of water until crisp-tender.', 'Add garlic and ginger.', 'Return beef; toss with vinegar and sesame oil.'],
-      'Sear the beef and broccoli in a hot skillet.'),
+      'Sear the beef and broccoli in a hot skillet.', { freeze: true }),
     R('tofubhurji', 'Tofu & veg masala', '🧆', 'butter', 'in', 25, true, [1, 2, 0, 0.5], 'stove',
       [[2, 'block', 'Extra-firm tofu', 'fr'], [2, '', 'Bell peppers', 'pr'], [8, 'oz', 'Mushrooms', 'pr'], ON(1), TOM(2), GAR(3), GIN(1), OIL(2), CUM(1), COR(1), GM(1), TUR(0.5), SALT, CIL],
       ['Press the tofu 10 minutes, then crumble or cube.', 'Sizzle cumin in oil; cook onion, garlic and ginger.', 'Add peppers, mushrooms and tomatoes; cook until soft.', 'Add spices and tofu; cook 6 minutes.', 'Finish with cilantro.'],
@@ -97,11 +97,11 @@ window.GBMealsData = (() => {
     R('eggmuffins', 'Veggie egg muffins', '🧁', 'butter', 'bf', 30, true, [1, 1, 0, 0.5], 'oven',
       [[10, '', 'Eggs', 'fr'], [0.25, 'lb', 'Spinach', 'pr'], [1, '', 'Bell peppers', 'pr'], ON(1), [8, 'oz', 'Mushrooms', 'pr'], OIL(1), PEP, SALT],
       ['Heat oven to 400°F / 200°C and grease a 12-cup muffin tin well.', 'Sauté onion, pepper and mushrooms until dry.', 'Divide veg and spinach among the cups.', 'Pour over beaten, seasoned eggs.', 'Bake 18–20 minutes. 3 muffins a portion; reheats in 30 seconds.'],
-      'Bake a tin of veggie egg muffins.', { freeze: true }),
+      'Bake a tin of veggie egg muffins.', { act: 15, freeze: true }),
     R('chia', 'Coconut chia pots', '🥥', 'blue', 'bf', 10, true, [0, 0, 0, 1], 'none',
       [[0.5, 'cup', 'Chia seeds', 'pa'], [1, 'can', 'Coconut milk (plain)', 'pa'], [1, 'cup', 'Unsweetened almond milk', 'fr'], [2, 'cup', 'Berries', 'pr'], [0.5, 'cup', 'Almonds or walnuts', 'pa'], [1, 'tsp', 'Cinnamon', 'sp'], [0.5, 'tsp', 'Cardamom', 'sp']],
       ['Whisk chia, coconut milk, almond milk and spices.', 'Wait 5 minutes and whisk again.', 'Divide into 4 jars and chill at least 2 hours.', 'Top with berries and nuts. Pair with eggs for more protein.'],
-      'Stir up 4 coconut chia jars.'),
+      'Stir up 4 coconut chia jars.', { act: 10 }),
     R('chickpeasalad', 'Chickpea chaat salad', '🥒', 'lav', 'in', 15, true, [1, 2, 0, 1], 'none',
       [[2, 'can', 'Chickpeas (15 oz, plain)', 'pa'], [8, '', 'Eggs', 'fr'], [2, '', 'Cucumbers', 'pr'], TOM(3), ON(1), LEM(2), CIL, [2, 'tbsp', 'Olive oil', 'sp'], CUM(1), CHI(0.5), SALT],
       ['Hard-boil the eggs (10 minutes), cool and peel.', 'Rinse the chickpeas.', 'Dice cucumber, tomato and onion.', 'Toss with lemon, oil, roasted cumin, chili, salt and cilantro.', 'Pack with 2 halved eggs per portion. No reheating needed.'],
@@ -109,8 +109,80 @@ window.GBMealsData = (() => {
     R('cabbagekeema', 'Cabbage & chicken stir-fry', '🥙', 'mint', 'in', 25, true, [1, 2, 0, 0.5], 'stove',
       [[1.5, 'lb', 'Ground chicken', 'mf'], [1, '', 'Green cabbage (small head)', 'pr'], [2, '', 'Carrots', 'pr'], ON(1), GAR(3), GIN(1), OIL(2), [1, 'tsp', 'Mustard seeds', 'sp'], TUR(0.5), COR(2), CHI(1), SALT, LEM(1)],
       ['Pop mustard seeds in oil; cook the onion.', 'Add garlic, ginger and chicken; brown well.', 'Add spices.', 'Add shredded cabbage and carrot; cook covered 8 minutes, then uncovered 3.', 'Finish with lemon.'],
-      'Stir-fry cabbage & chicken.', { freeze: true })
+      'Stir-fry cabbage & chicken.', { freeze: true }),
+
+    /* ---- simple ones */
+    R('salmonbroc', 'Sheet-pan salmon & broccoli', '🐟', 'blue', 'gl', 25, true, [1, 2, 0, 1], 'oven',
+      [[1.5, 'lb', 'Salmon fillets', 'mf'], [3, '', 'Broccoli crowns', 'pr'], GAR(3), LEM(1), OIL(2), SALT, PEP],
+      ['Heat oven to 400°F / 200°C.', 'Toss broccoli florets and chopped garlic with oil, salt and pepper on a sheet pan; roast 10 minutes.', 'Nestle in the salmon, season it, and roast 12 minutes until it flakes.', 'Squeeze lemon over everything.'],
+      'Roast the salmon and broccoli on one pan.', { act: 10, soon: true }),
+    R('tacobowl', 'Turkey taco lettuce bowls', '🌮', 'peach', 'gl', 20, true, [1, 2, 0, 1], 'stove',
+      [[1.5, 'lb', 'Ground turkey', 'mf'], [2, '', 'Lettuce heads (butter or romaine)', 'pr'], TOM(3), ON(1), [2, '', 'Avocados', 'pr'], [2, 'tsp', 'Smoked paprika', 'sp'], CUM(2), LEM(2), OIL(1), SALT],
+      ['Cook chopped onion in oil for 3 minutes.', 'Add turkey (or ground chicken) and cook until no pink remains.', 'Stir in paprika, cumin, salt and a splash of water.', 'Chop lettuce and tomatoes; keep them separate from the meat.', 'Build bowls with avocado and lime when you eat.'],
+      'Brown the taco turkey; chop lettuce and tomatoes (cut more fresh midweek).', { freeze: true }),
+    R('shrimpcauli', 'Garlic shrimp & cauliflower rice', '🍤', 'butter', 'gl', 20, true, [1, 2, 0, 0.5], 'stove',
+      [[1.5, 'lb', 'Shrimp, peeled', 'fz'], [2, 'lb', 'Cauliflower rice', 'fz'], [3, '', 'Bell peppers', 'pr'], GAR(4), LEM(1), OIL(2), SALT, PEP],
+      ['Thaw the shrimp and pat dry.', 'Cook sliced peppers in 1 tbsp oil for 5 minutes, add cauliflower rice and cook until dry; set aside.', 'In the same pan, heat the rest of the oil and cook shrimp and garlic about 2 minutes a side, until pink.', 'Season, squeeze lemon and serve over the rice. Regular rice works too: ½ cup cooked each, counted as grain.'],
+      'Cook the garlic shrimp and cauliflower rice.', { soon: true }),
+    R('traybake', 'Chicken & sweet potato tray bake', '🍠', 'peach', 'gl', 40, true, [1, 1.5, 0, 1], 'oven',
+      [[2, 'lb', 'Boneless chicken thighs', 'mf'], [3, '', 'Sweet potatoes', 'pr'], [1, 'lb', 'Green beans', 'pr'], GAR(4), [2, 'tsp', 'Smoked paprika', 'sp'], OIL(3), SALT, PEP],
+      ['Heat oven to 400°F / 200°C.', 'Toss sweet potato chunks with 1 tbsp oil and roast 10 minutes.', 'Toss chicken and green beans with garlic, paprika, salt, pepper and the rest of the oil.', 'Add to the pan and roast 25 minutes, to 165°F / 74°C.'],
+      'Roast the chicken and sweet potato tray (10-min head start for potatoes).', { act: 10, freeze: true }),
+    R('tuna', 'Tuna avocado bowls', '🥑', 'mint', 'gl', 15, true, [1, 1.5, 0, 1], 'none',
+      [[4, 'can', 'Tuna (5 oz, in water or olive oil)', 'pa'], [2, '', 'Avocados', 'pr'], [2, '', 'Cucumbers', 'pr'], TOM(2), [3, '', 'Celery stalks', 'pr'], [1, '', 'Lettuce heads (butter or romaine)', 'pr'], LEM(2), [2, 'tbsp', 'Olive oil', 'sp'], SALT, PEP],
+      ['Drain the tuna.', 'Mix with chopped celery, lemon, olive oil, salt and pepper.', 'Chop cucumber, tomatoes and lettuce.', 'Halve an avocado on the day and pile the tuna in.'],
+      'Mix the tuna salad and chop the veg; cut avocado on the day.', { soon: true }),
+    R('beefskillet', 'Beef & veg skillet', '🥘', 'lav', 'gl', 25, true, [1, 2, 0, 0.5], 'stove',
+      [[1.5, 'lb', 'Ground beef', 'mf'], [3, '', 'Zucchini', 'pr'], [2, '', 'Bell peppers', 'pr'], ON(1), GAR(3), [1, 'can', 'Diced tomatoes (no added sugar)', 'pa'], [2, 'tsp', 'Smoked paprika', 'sp'], OIL(1), SALT, PEP],
+      ['Cook chopped onion in oil for 3 minutes.', 'Add beef and brown it; spoon off extra fat.', 'Add garlic, paprika, salt and pepper.', 'Add zucchini, peppers and tomatoes.', 'Simmer 10 minutes.'],
+      'Make the beef & veg skillet.', { freeze: true }),
+    R('chili', 'Slow-cooker chicken chili', '🌶️', 'peach', 'gl', 250, true, [1, 1.5, 0, 0], 'slow',
+      [[1.5, 'lb', 'Boneless chicken thighs', 'mf'], [2, 'can', 'White beans (15 oz, plain)', 'pa'], [1, 'can', 'Crushed tomatoes (no added sugar)', 'pa'], ON(1), [2, '', 'Bell peppers', 'pr'], GAR(4), CUM(2), [2, 'tsp', 'Smoked paprika', 'sp'], SALT],
+      ['Chop the onion, peppers and garlic.', 'Put everything in the slow cooker with 1 cup water, chicken at the bottom.', 'Cook on LOW 6–7 hours or HIGH 3–4 hours, until the chicken reaches 165°F / 74°C.', 'Shred the chicken with two forks and stir it back in.'],
+      'Load the slow cooker with the chili first; it cooks by itself.', { act: 10, freeze: true, tlabel: '10 min + 4 hrs slow cooker' }),
+    R('jars', 'Chickpea & veg salad jars', '🫙', 'mint', 'gl', 20, true, [1, 2, 0, 1], 'none',
+      [[2, 'can', 'Chickpeas (15 oz, plain)', 'pa'], [8, '', 'Eggs', 'fr'], [2, '', 'Cucumbers', 'pr'], TOM(2), [2, '', 'Bell peppers', 'pr'], [0.5, 'lb', 'Spinach', 'pr'], LEM(2), [3, 'tbsp', 'Olive oil', 'sp'], SALT],
+      ['Hard-boil the eggs (10 minutes), cool and peel.', 'Shake lemon, olive oil and salt; spoon into 4 jars.', 'Layer chickpeas, peppers, cucumber, tomatoes, then spinach on top.', 'Keep the eggs alongside. Shake when you eat.'],
+      'Boil eggs and layer the salad jars (eat within 4 days).'),
+    R('rotisserie', 'Rotisserie chicken bowls', '🍗', 'butter', 'gl', 15, true, [1, 2, 0, 1], 'none',
+      [[1, '', 'Plain rotisserie chicken', 'mf'], [0.5, 'lb', 'Salad greens', 'pr'], [3, '', 'Carrots', 'pr'], [2, '', 'Cucumbers', 'pr'], TOM(2), [2, '', 'Avocados', 'pr'], LEM(2), [2, 'tbsp', 'Olive oil', 'sp'], SALT],
+      ['Pull the meat off the chicken.', 'Grate the carrots; chop cucumber and tomatoes.', 'Divide greens, veg and chicken into 4 boxes.', 'Add avocado, lemon, oil and salt when you eat.'],
+      'Shred the rotisserie chicken and box up the bowls.', { soon: true, tip: 'Check the chicken’s label: many are seasoned with sugar.' }),
+    R('sweethash', 'Sweet potato & egg skillet', '🍳', 'butter', 'bf', 25, true, [1, 1, 0, 1], 'stove',
+      [[8, '', 'Eggs', 'fr'], [2, '', 'Sweet potatoes', 'pr'], [0.5, 'lb', 'Spinach', 'pr'], ON(1), [1, 'tsp', 'Smoked paprika', 'sp'], OIL(2), SALT, PEP],
+      ['Dice sweet potatoes small; chop the onion.', 'Cook both in oil, covered, 10 minutes, stirring now and then.', 'Add paprika, salt, pepper and spinach until wilted.', 'Make 8 hollows and crack in the eggs.', 'Cover and cook 5 minutes, until set.'],
+      'Make the sweet potato & egg skillet.'),
+    R('easydal', 'One-pot tomato red lentil dal', '🍅', 'peach', 'in', 30, true, [1, 1, 0, 0.5], 'pot',
+      [[1.5, 'cup', 'Red lentils (masoor dal)', 'pa'], [1, 'can', 'Diced tomatoes (no added sugar)', 'pa'], [0.5, 'lb', 'Spinach', 'pr'], GAR(3), TUR(1), CUM(1.5), LEM(1), OIL(2), SALT],
+      ['Rinse the lentils.', 'Put lentils, tomatoes, chopped garlic, turmeric, cumin, oil, salt and 4 cups water in a pot.', 'Simmer 20 minutes, stirring now and then, until soft.', 'Stir in spinach until wilted and finish with lemon.'],
+      'Put the one-pot dal on to simmer.', { act: 10, freeze: true })
   ];
+
+  /* Shortcuts for the fiddlier Indian-inspired recipes. */
+  const TIPS = {
+    tandoori: 'Use a store-bought tandoori spice mix instead of the separate spices.',
+    bhurji: 'Skip the green chili and use 1–2 tsp curry powder for all the spices.',
+    chana: 'A chana masala spice mix can replace the cumin, coriander and garam masala.',
+    masoor: 'Use jarred ginger-garlic paste and stir it straight into the pot.',
+    moong: 'Frozen chopped spinach and jarred ginger-garlic paste save the chopping.',
+    fishcurry: 'A fish curry spice mix can replace the coriander, chili and mustard seeds.',
+    palakchicken: 'Use frozen chopped spinach and skip the blending.',
+    keema: 'A keema or meat masala mix can replace the separate spices.',
+    pulao: 'A frozen peas-and-carrots mix saves all the chopping.',
+    tikkasalad: 'A tikka masala spice mix can replace the separate spices.',
+    tofubhurji: 'Use 2 tsp curry powder for all the spices.',
+    chickpeasalad: 'A chaat masala can replace the cumin and chili.',
+    cabbagekeema: 'A bag of coleslaw mix replaces the cabbage and carrots.'
+  };
+  const LABEL_NOTE = ' Check the label for added sugar.';
+
+  /* Easy: 25 min hands-on or less, 8 ingredients or fewer (salt, pepper and oil aside), 6 steps or fewer, no spice blends. */
+  const BASICS = ['Salt', 'Black pepper', 'Ghee or oil', 'Olive oil'];
+  RECIPES.forEach(r => {
+    r.act = r.act || r.time;
+    r.easy = r.act <= 25 && r.steps.length <= 6 && r.ing.filter(i => BASICS.indexOf(i[2]) < 0).length <= 8 && !r.ing.some(i => i[2] === 'Garam masala');
+    if (TIPS[r.id]) r.tip = TIPS[r.id] + (/mix|paste|powder|masala/.test(TIPS[r.id]) ? LABEL_NOTE : '');
+  });
 
   const SWAPS = [
     ['🥛', 'Milk', 'Unsweetened almond or coconut milk'],

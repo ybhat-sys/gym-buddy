@@ -25,7 +25,7 @@
   }
   function normalize(d) {
     d = isObj(d) ? d : {};
-    const out = { days: {}, reset: { start: null }, plan: {}, grocery: {}, prep: {} };
+    const out = { days: {}, reset: { start: null }, plan: {}, grocery: {}, prep: {}, indian: d.indian !== false };
     Object.keys(isObj(d.days) ? d.days : {}).filter(isDate).forEach(k => { out.days[k] = cleanDay(d.days[k]); });
     if (d.reset && isDate(d.reset.start || '')) out.reset.start = d.reset.start;
     ['plan', 'grocery', 'prep'].forEach(n => Object.keys(isObj(d[n]) ? d[n] : {}).filter(isDate).forEach(k => { if (isObj(d[n][k])) out[n][k] = Object.assign({}, d[n][k]); }));
@@ -71,6 +71,8 @@
   const planFor = wk => M.plan[wk] || {};
   const seg = (attr, opts, val, cls) => '<div class="seg mseg ' + (cls || '') + '">' + opts.map(o => '<button type="button" data-m="' + attr + '" data-v="' + o[0] + '" class="' + (val === o[0] ? 'sel' : '') + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
   const tags = r => [r.p ? 'Protein ' + qty(r.p) : '', r.v ? 'Veg ' + qty(r.v) : '', r.g ? 'Grain ' + qty(r.g) + ' cup' : '', r.f ? 'Fat ' + qty(r.f) : ''].filter(Boolean).map(x => '<span class="mtag">' + x + '</span>').join('');
+  const mins = r => r.tlabel || r.time + ' min' + (r.act < r.time ? ' (' + r.act + ' hands-on)' : '');
+  const easyTag = r => r.easy ? '<span class="badge">Easy</span> ' : '';
   const icon = r => '<span class="micon ' + r.tint + '" aria-hidden="true">' + r.icon + '</span>';
 
   /* ------------------------------------------------------------ today */
@@ -165,21 +167,23 @@
     WEEKDAYS.forEach(w => ['lunch', 'dinner'].forEach(s => { const id = p[w[0] + '-' + s]; if (byId(id)) n[id] = (n[id] || 0) + 1; }));
     return Object.keys(n).map(id => ({ r: byId(id), n: n[id], batches: Math.ceil(n[id] / 4) }));
   }
-  /* Batch plan: two lunches and two dinners on alternate days, so four cooks cover the week. */
+  /* Batch plan: two lunches and two dinners on alternate days, so four cooks cover the week. Only dishes that freeze,
+     because the later portions go in the freezer. Easy ones, plus at most one Indian-inspired. */
   function fillWeek(wk) {
     const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-    const mains = mix(DATA.RECIPES.filter(r => r.box && r.p >= 1 && r.kind !== 'bf' && !r.soon));
-    const picks = [];
-    ['oven', 'pot', 'stove', 'stove', 'oven'].forEach(h => { const r = mains.find(x => x.heat === h && picks.indexOf(x) < 0); if (r && picks.length < 4) picks.push(r); });
+    const mains = DATA.RECIPES.filter(r => r.box && r.p >= 1 && r.kind !== 'bf' && r.freeze && !r.soon);
+    const indian = M.indian ? mix(mains.filter(r => r.kind === 'in')).slice(0, 1) : [];
+    const picks = mix(mains.filter(r => r.easy && r.kind !== 'in')).slice(0, 4 - indian.length).concat(indian);
     const [a, b, c, d] = picks, plan = {};
     WEEKDAYS.forEach((w, i) => { plan[w[0] + '-lunch'] = (i % 2 ? b : a).id; plan[w[0] + '-dinner'] = (i % 2 ? d : c).id; });
     M.plan[wk] = plan; save();
   }
   function weekView(wk) {
     const p = planFor(wk);
-    const opts = sel => '<option value="">—</option>' + [['in', 'Indian-inspired'], ['gl', 'Global'], ['bf', 'Breakfast']].map(g => '<optgroup label="' + g[1] + '">' + DATA.RECIPES.filter(r => r.kind === g[0]).map(r => '<option value="' + r.id + '"' + (r.id === sel ? ' selected' : '') + '>' + r.icon + ' ' + esc(r.name) + '</option>').join('') + '</optgroup>').join('');
+    const opts = sel => '<option value="">—</option>' + [['Easy', r => r.easy], ['Indian-inspired', r => !r.easy && r.kind === 'in'], ['More', r => !r.easy && r.kind !== 'in']].map(g => '<optgroup label="' + g[0] + '">' + DATA.RECIPES.filter(g[1]).map(r => '<option value="' + r.id + '"' + (r.id === sel ? ' selected' : '') + '>' + r.icon + ' ' + esc(r.name) + '</option>').join('') + '</optgroup>').join('');
     let h = '<div class="row wrap" style="margin:8px 0"><button type="button" class="btn primary grow" data-m="fill">✦ Fill my week</button><button type="button" class="btn" data-m="clearweek">Clear</button></div>' +
-      '<p class="small muted">Fill my week picks 4 recipes to batch cook. Each makes 4 portions. Tap again for a different mix.</p>';
+      '<div class="switch"><label for="m-indian">Include Indian dishes</label><input type="checkbox" id="m-indian" data-mopt="indian"' + (M.indian ? ' checked' : '') + '></div>' +
+      '<p class="small muted" style="margin-top:0">Fill my week picks ' + (M.indian ? '3 easy recipes and 1 Indian-inspired' : '4 easy recipes') + ' that freeze well. Each makes 4 portions. Tap again for a different mix.</p>';
     WEEKDAYS.forEach((w, i) => {
       h += '<div class="card mday"><h3>' + w[1] + '<span class="small muted">' + fmt(addDays(wk, i), { month: 'short', day: 'numeric' }) + '</span></h3><div class="grow">' + ['lunch', 'dinner'].map(s => '<label><span>' + (s === 'lunch' ? 'Lunch' : 'Dinner') + '</span><select data-mslot="' + w[0] + '-' + s + '">' + opts(p[w[0] + '-' + s]) + '</select></label>').join('') + '</div></div>';
     });
@@ -213,14 +217,14 @@
     if (rice) steps.push(['rice', 'Start ' + qty(rice) + ' cup' + (rice > 1 ? 's' : '') + ' of dry rice.', '5 min']);
     const veg = groceryList(wk).filter(i => i.aisle === 'pr').map(i => i.name.toLowerCase());
     if (veg.length) steps.push(['chop', 'Wash and chop once for everything: ' + veg.join(', ') + '.', '20 min']);
-    ['pot', 'oven', 'stove', 'none'].forEach(h => list.filter(x => x.r.heat === h).forEach(x => steps.push(['cook-' + x.r.id, x.r.cook + times(x), x.r.time + ' min recipe'])));
+    ['slow', 'pot', 'oven', 'stove', 'none'].forEach(h => list.filter(x => x.r.heat === h).forEach(x => steps.push(['cook-' + x.r.id, x.r.cook + times(x), x.r.heat === 'slow' ? x.r.act + ' min hands-on' : x.r.time + ' min recipe'])));
     steps.push(['pack', 'Cool, portion and label. Refrigerate what you’ll eat in 3–4 days (fish and shrimp within 2) and freeze the rest.', '10 min']);
     return steps;
   }
   function prepView(wk) {
     const list = planned(wk); if (!list.length) return emptyPlan;
     const done = M.prep[wk] || {}, steps = prepSteps(wk);
-    return '<p class="small muted">' + (list.length > 4 ? list.length + ' recipes is a big prep, likely over 90 minutes. Four is a comfy number.' : 'About 90 minutes, with pots and oven going side by side.') + ' ' + steps.filter(s => done[s[0]]).length + '/' + steps.length + ' done.</p>' +
+    return '<p class="small muted">' + (list.length > 4 ? list.length + ' recipes is a big prep, likely over 90 minutes. Four is a comfy number.' : 'About 90 minutes, with pots and oven going side by side.' + (list.some(x => x.r.heat === 'slow') ? ' The slow cooker runs on by itself after that.' : '')) + ' ' + steps.filter(s => done[s[0]]).length + '/' + steps.length + ' done.</p>' +
       steps.map((s, i) => '<label class="card checkrow mstep' + (done[s[0]] ? ' done' : '') + '"><input type="checkbox" data-mprep="' + s[0] + '"' + (done[s[0]] ? ' checked' : '') + '><span class="grow"><b>' + (i + 1) + '.</b> ' + esc(s[1]) + (s[2] ? '<span class="small muted"> · ' + s[2] + '</span>' : '') + '</span></label>').join('') +
       '<h2>Recipes to open</h2>' + list.map(x => recipeCard(x.r, x.n + ' portion' + (x.n > 1 ? 's' : '') + ' planned')).join('');
   }
@@ -232,19 +236,21 @@
 
   /* ------------------------------------------------------------ recipes */
   function recipeCard(r, extra) {
-    return '<button type="button" class="card mrec" data-m="recipe" data-v="' + r.id + '">' + icon(r) + '<span class="grow"><b>' + esc(r.name) + '</b><span class="small muted">' + r.time + ' min' + (extra ? ' · ' + extra : '') + '</span><span>' + tags(r) + '</span>' +
-      (r.box ? '<span class="badge up">🍱 Lunchbox' + (r.heat === 'none' || r.id === 'tikkasalad' ? ' · good cold' : ' · reheats well') + '</span>' : '') + '</span></button>';
+    return '<button type="button" class="card mrec" data-m="recipe" data-v="' + r.id + '">' + icon(r) + '<span class="grow"><b>' + esc(r.name) + '</b><span class="small muted">' + mins(r) + (extra ? ' · ' + extra : '') + '</span><span>' + tags(r) + '</span>' +
+      '<span class="mbadges">' + easyTag(r) + (r.box ? '<span class="badge up">🍱 Lunchbox' + (r.heat === 'none' || r.id === 'tikkasalad' ? ' · good cold' : ' · reheats well') + '</span>' : '') + '</span></span></button>';
   }
   function recipesView() {
-    const F = { all: () => true, in: r => r.kind === 'in', gl: r => r.kind === 'gl', bf: r => r.kind === 'bf' || r.id === 'bhurji', fz: r => r.freeze };
+    const F = { all: () => true, easy: r => r.easy, in: r => r.kind === 'in' };
+    const list = DATA.RECIPES.filter(F[filter]).sort((a, b) => b.easy - a.easy || (a.easy ? a.ing.length - b.ing.length : 0));
     return '<details class="card tips mswap"><summary>🔁 Swap cheat-sheet</summary>' + DATA.SWAPS.map(s => '<div class="mswaprow"><span>' + s[0] + '</span><span><b>' + s[1] + '</b> → ' + s[2] + '</span></div>').join('') + '</details>' +
-      seg('filter', [['all', 'All'], ['in', 'Indian'], ['gl', 'Global'], ['bf', 'Morning'], ['fz', 'Freezes']], filter, 'soft') + DATA.RECIPES.filter(F[filter]).map(r => recipeCard(r)).join('') +
-      '<p class="footer-note">Check labels on cans and yogurt for added sugar.</p>';
+      seg('filter', [['all', 'All'], ['easy', 'Easy'], ['in', 'Indian-inspired']], filter, 'soft') +
+      (filter === 'easy' ? '<p class="small muted">25 min hands-on or less, up to 8 ingredients (plus salt, pepper, oil), 6 steps at most.</p>' : '') + list.map(r => recipeCard(r)).join('') +
+      '<p class="footer-note">Check labels on cans, yogurt and spice mixes for added sugar.</p>';
   }
   function recipeDialog(r) {
     const h = new Date().getHours(), slot = r.kind === 'bf' || h < 11 ? 'breakfast' : h < 16 ? 'lunch' : 'dinner';
-    G().openDlg('<div class="row" tabindex="-1" autofocus>' + icon(r) + '<h3 class="grow">' + esc(r.name) + '</h3></div><p class="small muted">' + r.time + ' min · makes 4 portions' + (r.freeze ? ' · freezes well' : '') + (r.soon ? ' · best within 2 days' : '') + '</p><div>' + tags(r) + '<div class="small muted">per portion</div></div>' +
-      '<h2>Ingredients</h2><ul class="ming">' + r.ing.map(i => '<li><span>' + esc(i[2]) + '</span><em>' + amount(i[0], i[1]) + '</em></li>').join('') + '</ul><h2>Steps</h2><ol class="cues">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
+    G().openDlg('<div class="row" tabindex="-1" autofocus>' + icon(r) + '<h3 class="grow">' + esc(r.name) + '</h3></div><p class="small muted">' + easyTag(r) + mins(r) + ' · makes 4 portions' + (r.freeze ? ' · freezes well' : '') + (r.soon ? ' · best within 2 days' : '') + '</p><div>' + tags(r) + '<div class="small muted">per portion</div></div>' +
+      (r.tip ? '<div class="banner info"><b>Shortcut:</b> ' + esc(r.tip) + '</div>' : '') + '<h2>Ingredients</h2><ul class="ming">' + r.ing.map(i => '<li><span>' + esc(i[2]) + '</span><em>' + amount(i[0], i[1]) + '</em></li>').join('') + '</ul><h2>Steps</h2><ol class="cues">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
       '<label class="f" for="m-logslot">Ate this today?</label><div class="row"><select id="m-logslot" class="grow">' + SLOTS.map(s => '<option value="' + s[0] + '"' + (s[0] === slot ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select><button type="button" class="btn" id="m-log">Log it</button></div>' +
       '<button type="button" class="btn block" data-close style="margin-top:10px">Close</button>', el => {
       el.querySelector('#m-log').addEventListener('click', () => { logRecipe(today(), el.querySelector('#m-logslot').value, r); G().closeDlg(); paint(); G().toast('Logged ✓'); });
@@ -291,6 +297,7 @@
     const t = e.target; if (!t.dataset) return;
     const set = (bag, key, val) => { const wk = weekKey(); const o = M[bag][wk] || (M[bag][wk] = {}); if (val) o[key] = val; else delete o[key]; save(); };
     if (t.dataset.mchk) { const d = touch(curDate()); d.check[t.dataset.mchk] = t.checked; if (CHECKS.every(c => d.check[c[0]])) d.slip = false; save(); paint(); }
+    else if (t.dataset.mopt === 'indian') { M.indian = t.checked; save(); paint(); }
     else if (t.dataset.mslot) set('plan', t.dataset.mslot, t.value);
     else if (t.dataset.mgro) { set('grocery', t.dataset.mgro, t.checked ? t.dataset.q : ''); paint(); }
     else if (t.dataset.mprep) { set('prep', t.dataset.mprep, t.checked); paint(); }
