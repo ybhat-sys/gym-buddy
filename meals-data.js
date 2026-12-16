@@ -225,6 +225,8 @@ window.GBMealsData = (() => {
   const NOT_W30 = ['chana', 'masoor', 'moong', 'keema', 'pulao', 'salmon', 'tofubhurji', 'chickpeasalad', 'chili', 'jars', 'easydal'];
   const VEGAN = ['chana', 'masoor', 'moong', 'tofubhurji', 'chia', 'easydal'];
   RECIPES.forEach(r => { r.w30 = NOT_W30.indexOf(r.id) < 0; r.vegan = VEGAN.indexOf(r.id) >= 0; r.df = true; r.gf = true; });
+  /* A one-line swap shown on the recipe; the label stays Not Whole30 because the listed ingredients still include peas. */
+  RECIPES.filter(r => r.id === 'keema' || r.id === 'pulao').forEach(r => { r.w30swap = 'swap the green peas for chopped green beans or diced zucchini.'; });
 
   const SWAPS = [
     ['🥛', 'Milk', 'Unsweetened almond or coconut milk'],

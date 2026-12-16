@@ -256,6 +256,7 @@
     const h = new Date().getHours(), slot = r.kind === 'bf' || h < 11 ? 'breakfast' : h < 16 ? 'lunch' : 'dinner';
     G().openDlg('<div class="row" tabindex="-1" autofocus>' + icon(r) + '<h3 class="grow">' + esc(r.name) + '</h3></div><p class="small muted">' + easyTag(r) + mins(r) + ' · makes 4 portions' + (r.freeze ? ' · freezes well' : '') + (r.soon ? ' · best within 2 days' : '') + '</p>' + labels(r) + '<div>' + tags(r) + '<div class="small muted">per portion</div></div>' +
       (r.ing.some(i => i[2] === 'Ghee or oil') ? '<p class="small muted mlegend">Dairy-free' + (r.vegan ? ' and vegan' : '') + ' when cooked with oil instead of ghee.</p>' : '') +
+      (r.w30swap ? '<div class="banner info"><b>Make it Whole30:</b> ' + esc(r.w30swap) + '</div>' : '') +
       (r.tip ? '<div class="banner info"><b>Shortcut:</b> ' + esc(r.tip) + '</div>' : '') + '<h2>Ingredients</h2><ul class="ming">' + r.ing.map(i => '<li><span>' + esc(i[2]) + '</span><em>' + amount(i[0], i[1]) + '</em></li>').join('') + '</ul><h2>Steps</h2><ol class="cues">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
       '<label class="f" for="m-logslot">Ate this today?</label><div class="row"><select id="m-logslot" class="grow">' + SLOTS.map(s => '<option value="' + s[0] + '"' + (s[0] === slot ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select><button type="button" class="btn" id="m-log">Log it</button></div>' +
       '<button type="button" class="btn block" data-close style="margin-top:10px">Close</button>', el => {
