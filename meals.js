@@ -1,10 +1,10 @@
-/* Gym Buddy — Meals tab: log, 40-day reset, weekly prep, recipes. Private: localStorage "gymbuddy.meals.v1" only,
+/* Gym Buddy — Meals tab: log, 30-day reset, weekly prep, recipes. Private: localStorage "gymbuddy.meals.v1" only,
    never part of the workout state, so nothing here is synced to Firebase or the squad. */
 (() => {
   'use strict';
   const DATA = window.GBMealsData;
   const KEY = 'gymbuddy.meals.v1';
-  const RESET_DAYS = 40, VEG_TARGET = 5, GRAIN_CAP = 1;
+  const RESET_DAYS = 30, VEG_TARGET = 5, GRAIN_CAP = 1;
   const SLOTS = [['breakfast', 'Breakfast', '🌤️'], ['lunch', 'Lunch', '🍱'], ['dinner', 'Dinner', '🌙'], ['snack', 'Snack', '🍎']];
   const CHECKS = [['dairy', 'No dairy'], ['sugar', 'No added sugar'], ['processed', 'No processed food']];
   const WEEKDAYS = [['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri'], ['sat', 'Sat'], ['sun', 'Sun']];
@@ -132,10 +132,10 @@
   }
   function logRecipe(k, slot, r) { touch(k).meals.push({ id: newId(), slot, name: r.name, recipeId: r.id, p: r.p, v: r.v, g: r.g, f: r.f }); save(); }
 
-  /* ------------------------------------------------------------ 40 days */
+  /* ------------------------------------------------------------ 30 days */
   function resetView() {
     const start = M.reset.start, t = today();
-    if (!start) return '<div class="card"><h3>Your 40-day reset</h3><p>Forty days of protein and veg, without dairy, added sugar or processed food. A little grain is welcome.</p>' +
+    if (!start) return '<div class="card"><h3>Your 30-day reset</h3><p>Thirty days of protein and veg, without dairy, added sugar or processed food. A little grain is welcome.</p>' +
       '<p class="small muted">A day is clean when you tick all three daily checks. A slip shows as a gap; you keep going.</p><label class="f" for="m-start">Start date</label><input type="date" id="m-start" value="' + t + '">' +
       '<button type="button" class="btn primary block" data-m="start" style="margin-top:10px">Start my reset</button></div>' +
       (streak() ? '<div class="streak">' + streak() + '-day clean streak<small>Already rolling.</small></div>' : '');
@@ -262,7 +262,7 @@
   const onTab = () => root && G().tab === 'meals';
   function paint() {
     if (!onTab()) return;
-    root.innerHTML = '<div id="meals">' + seg('sub', [['today', 'Today'], ['reset', '40 days'], ['plan', 'Prep'], ['recipes', 'Recipes']], sub, 'top') +
+    root.innerHTML = '<div id="meals">' + seg('sub', [['today', 'Today'], ['reset', '30 days'], ['plan', 'Prep'], ['recipes', 'Recipes']], sub, 'top') +
       (sub === 'today' ? todayView() : sub === 'reset' ? resetView() : sub === 'plan' ? planView() : recipesView()) + '</div>';
   }
   function copyList() {
@@ -286,7 +286,7 @@
     else if (a === 'planned') { const r = byId(b.dataset.r); logRecipe(k, v, r); G().toast('Logged ✓'); }
     else if (a === 'slip') { const d = touch(k); d.slip = !d.slip; save(); }
     else if (a === 'start') { const val = root.querySelector('#m-start').value; if (!isDate(val)) return G().toast('Pick a start date'); M.reset.start = val; save(); G().toast('Reset set ✦'); }
-    else if (a === 'end') { if (!confirm('End this 40-day reset? Your meal log stays.')) return; M.reset.start = null; save(); }
+    else if (a === 'end') { if (!confirm('End this 30-day reset? Your meal log stays.')) return; M.reset.start = null; save(); }
     else if (a === 'fill') { if (Object.values(planFor(wk)).some(Boolean) && !confirm('Replace this week’s plan with a new mix?')) return; fillWeek(wk); }
     else if (a === 'clearweek') { if (!Object.values(planFor(wk)).some(Boolean) || !confirm('Clear this week’s plan?')) return; delete M.plan[wk]; delete M.grocery[wk]; delete M.prep[wk]; save(); }
     else if (a === 'copylist') return copyList();

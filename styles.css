@@ -241,7 +241,7 @@ input[type=range]{width:100%;accent-color:var(--lav-deep);height:36px}
 .mring text{text-anchor:middle;fill:var(--ink);font-family:var(--display)}
 .mring .big{font-size:38px;font-weight:600}
 .mring .sm{font-size:12px}
-.mgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.mgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
 .mgrid button{aspect-ratio:1;padding:0;border-radius:9px;border:1px solid var(--ink);background:var(--card);color:var(--ink);font-size:12px}
 .mgrid .clean{background:var(--mint);font-weight:800;font-size:15px}
 .mgrid .gap{background:var(--butter);border-style:dashed}

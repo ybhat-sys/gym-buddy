@@ -1,4 +1,4 @@
-/* Gym Buddy — Meals data: Whole40-style recipes (no dairy, no added sugar, nothing processed; a little grain is fine).
+/* Gym Buddy — Meals data: Whole30-style recipes (no dairy, no added sugar, nothing processed; a little grain is fine).
    Quantities make 4 portions. Ingredient: [amount, unit, name, aisle]. p/v/g/f = servings per portion (g = cups of cooked grain). */
 window.GBMealsData = (() => {
   const AISLES = [['pr', '🥬 Produce'], ['mf', '🍗 Meat & fish'], ['fr', '🥚 Eggs & fridge'], ['fz', '🧊 Frozen'], ['pa', '🥫 Pantry'], ['sp', '🫙 Spices & oils']];
@@ -155,7 +155,41 @@ window.GBMealsData = (() => {
     R('easydal', 'One-pot tomato red lentil dal', '🍅', 'peach', 'in', 30, true, [1, 1, 0, 0.5], 'pot',
       [[1.5, 'cup', 'Red lentils (masoor dal)', 'pa'], [1, 'can', 'Diced tomatoes (no added sugar)', 'pa'], [0.5, 'lb', 'Spinach', 'pr'], GAR(3), TUR(1), CUM(1.5), LEM(1), OIL(2), SALT],
       ['Rinse the lentils.', 'Put lentils, tomatoes, chopped garlic, turmeric, cumin, oil, salt and 4 cups water in a pot.', 'Simmer 20 minutes, stirring now and then, until soft.', 'Stir in spinach until wilted and finish with lemon.'],
-      'Put the one-pot dal on to simmer.', { act: 10, freeze: true })
+      'Put the one-pot dal on to simmer.', { act: 10, freeze: true }),
+
+    /* ---- Whole30-friendly, non-Indian: no grains, legumes, dairy, added sugar or alcohol */
+    R('peppersoup', 'Stuffed pepper soup', '🫑', 'peach', 'gl', 40, true, [1, 2, 0, 0.5], 'pot',
+      [[1.5, 'lb', 'Ground beef', 'mf'], [3, '', 'Bell peppers', 'pr'], ON(1), GAR(3), [1, 'can', 'Diced tomatoes (no added sugar)', 'pa'], [4, 'cup', 'Chicken broth (no added sugar)', 'pa'], [1, 'lb', 'Cauliflower rice', 'fz'], [2, 'tsp', 'Smoked paprika', 'sp'], OIL(1), SALT, PEP],
+      ['Chop the peppers, onion and garlic.', 'Brown the beef with the onion in oil; spoon off extra fat.', 'Add peppers, garlic, paprika, salt and pepper for 3 minutes.', 'Add tomatoes and broth; simmer 20 minutes.', 'Stir in cauliflower rice and cook 5 minutes.'],
+      'Put the stuffed pepper soup on to simmer.', { act: 15, freeze: true, tip: 'Check the broth label for added sugar.' }),
+    R('tomatochicken', 'Creamy sun-dried tomato chicken', '🍅', 'butter', 'gl', 30, true, [1, 1, 0, 1], 'stove',
+      [[2, 'lb', 'Boneless chicken thighs', 'mf'], [0.5, 'cup', 'Sun-dried tomatoes', 'pa'], GAR(4), [1, 'can', 'Coconut milk (plain)', 'pa'], [0.5, 'lb', 'Spinach', 'pr'], [2, 'tsp', 'Italian seasoning', 'sp'], OIL(1), SALT, PEP],
+      ['Season the chicken with salt, pepper and Italian seasoning.', 'Brown it in oil, 5 minutes a side; set aside.', 'Cook chopped garlic and sun-dried tomatoes for 1 minute.', 'Stir in coconut milk, return the chicken and simmer 12 minutes, to 165°F / 74°C.', 'Stir in spinach until wilted.'],
+      'Make the sun-dried tomato chicken.', { act: 20, freeze: true, tip: 'Check the sun-dried tomatoes for added sugar.' }),
+    R('squashsauce', 'Spaghetti squash & spicy pork sauce', '🍝', 'lav', 'gl', 50, true, [1, 2, 0, 0.5], 'oven',
+      [[2, '', 'Spaghetti squash', 'pr'], [1.5, 'lb', 'Ground pork', 'mf'], ON(1), GAR(4), [1, 'can', 'Crushed tomatoes (no added sugar)', 'pa'], [2, 'tsp', 'Italian seasoning', 'sp'], [0.5, 'tsp', 'Red pepper flakes', 'sp'], OIL(1), SALT, PEP],
+      ['Heat oven to 400°F / 200°C.', 'Halve and seed the squash; oil, salt and roast cut side down, 35–40 minutes.', 'Meanwhile brown the pork with chopped onion, to 160°F / 71°C.', 'Add garlic, herbs, pepper flakes and tomatoes; simmer 15 minutes.', 'Scrape the squash into strands with a fork and top with the sauce.'],
+      'Roast the spaghetti squash and simmer the pork sauce.', { act: 20, freeze: true }),
+    R('buffalo', 'Buffalo chicken tray bake', '🔥', 'peach', 'gl', 40, true, [1, 1.5, 0, 1], 'oven',
+      [[2, 'lb', 'Boneless chicken thighs', 'mf'], [1.5, 'lb', 'Baby potatoes', 'pr'], [3, '', 'Broccoli crowns', 'pr'], [0.33, 'cup', 'Hot sauce (no added sugar)', 'pa'], OIL(3), SALT, PEP],
+      ['Heat oven to 400°F / 200°C.', 'Toss halved potatoes with 1 tbsp oil and salt; roast 10 minutes.', 'Mix hot sauce with 1 tbsp melted ghee or oil and coat the chicken.', 'Add chicken and oiled broccoli to the tray.', 'Roast 25 minutes, to 165°F / 74°C.'],
+      'Roast the buffalo chicken tray.', { act: 10, freeze: true }),
+    R('gingerslaw', 'Crunchy ginger chicken salad', '🥗', 'mint', 'gl', 15, true, [1, 2, 0, 1], 'none',
+      [[1, '', 'Plain rotisserie chicken', 'mf'], [1, '', 'Green cabbage (small head)', 'pr'], [3, '', 'Carrots', 'pr'], [1, 'bunch', 'Scallions', 'pr'], GIN(1), LEM(2), [3, 'tbsp', 'Coconut aminos', 'pa'], [0.5, 'cup', 'Almonds or walnuts', 'pa'], [3, 'tbsp', 'Olive oil', 'sp'], SALT],
+      ['Pull the chicken into bite-size pieces.', 'Shred the cabbage and carrots; slice the scallions.', 'Shake grated ginger, lime, coconut aminos, oil and salt into a dressing.', 'Box the chicken and veg; keep the dressing and nuts on the side.'],
+      'Shred the chicken and slaw; shake the ginger dressing.', { soon: true, tip: 'Check the chicken’s label: many are seasoned with sugar.' }),
+    R('tacosoup', 'Slow-cooker chicken taco soup', '🥣', 'butter', 'gl', 250, true, [1, 1.5, 0, 0.5], 'slow',
+      [[1.5, 'lb', 'Boneless chicken thighs', 'mf'], [1, 'can', 'Diced tomatoes (no added sugar)', 'pa'], [4, 'cup', 'Chicken broth (no added sugar)', 'pa'], ON(1), [3, '', 'Bell peppers', 'pr'], CUM(2), [2, 'tsp', 'Smoked paprika', 'sp'], [2, '', 'Avocados', 'pr'], SALT],
+      ['Chop the onion and peppers.', 'Put everything except the avocados in the slow cooker.', 'Cook on LOW 6–7 hours or HIGH 3–4 hours, to 165°F / 74°C.', 'Shred the chicken and stir it back in.', 'Top each bowl with avocado on the day.'],
+      'Load the slow cooker with the taco soup first; it cooks by itself.', { act: 10, freeze: true, tlabel: '10 min + 4 hrs slow cooker', tip: 'Check the broth label for added sugar.' }),
+    R('carnitas', 'Slow-cooker pork carnitas bowls', '🥬', 'mint', 'gl', 490, true, [1, 1, 0, 1], 'slow',
+      [[2.5, 'lb', 'Boneless pork shoulder', 'mf'], ON(1), GAR(4), CUM(2), [2, 'tsp', 'Smoked paprika', 'sp'], LEM(3), [2, '', 'Lettuce heads (butter or romaine)', 'pr'], [2, '', 'Avocados', 'pr'], SALT, PEP],
+      ['Rub the pork with cumin, paprika, salt and pepper.', 'Set it on the sliced onion and garlic in the slow cooker; squeeze in 2 limes.', 'Cook on LOW 8 hours, until it pulls apart easily.', 'Shred and toss with the juices.', 'Serve on lettuce with avocado and the last lime.'],
+      'Start the carnitas first; it cooks by itself.', { act: 15, freeze: true, tlabel: '15 min + 8 hrs slow cooker' }),
+    R('porkhash', 'Pork & sweet potato breakfast hash', '🥔', 'butter', 'bf', 30, true, [1, 1, 0, 0.5], 'stove',
+      [[1.25, 'lb', 'Ground pork', 'mf'], [2, '', 'Sweet potatoes', 'pr'], [2, '', 'Bell peppers', 'pr'], ON(1), [0.5, 'lb', 'Spinach', 'pr'], [2, 'tsp', 'Italian seasoning', 'sp'], OIL(1), SALT, PEP],
+      ['Dice the sweet potatoes small; chop the peppers and onion.', 'Cook the potatoes in oil, covered, 10 minutes.', 'Push aside and brown the pork with the herbs, salt and pepper, to 160°F / 71°C.', 'Add peppers and onion for 6 minutes.', 'Stir in spinach until wilted.'],
+      'Cook the pork breakfast hash.', { act: 25, freeze: true })
   ];
 
   /* Shortcuts for the fiddlier Indian-inspired recipes. */
