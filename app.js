@@ -1050,7 +1050,7 @@ function renderLibrary(v) {
     else h += list.map(libCard).join('');
     h += '</div>';
   });
-  v.innerHTML = h + '<p class="footer-note">Illustrations are AI-generated guides — check against a trusted source or your physical therapist if unsure.</p><p class="powered"><a href="https://goatfish.dev/" target="_blank" rel="noopener"><img src="images/goatfish-logo.png" alt="" width="27" height="16">Powered by GoatFish</a></p>';
+  v.innerHTML = h + '<p class="footer-note">Illustrations are AI-generated guides — check against a trusted source or your physical therapist if unsure.</p><p class="storylink"><button type="button" data-story-open>Why I made Gym Buddy</button></p><p class="powered"><a href="https://goatfish.dev/" target="_blank" rel="noopener"><img src="images/goatfish-logo.png" alt="" width="27" height="16">Powered by GoatFish</a></p>';
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'libq') return; const q = e.target.value.trim().toLowerCase();
@@ -1074,7 +1074,7 @@ function renderSettings(v) {
     '<input type="file" id="impfile" accept="application/json,.json" hidden></div>' +
     '<h2>Reset</h2><div class="card"><button class="btn danger block" id="clear">Clear all data</button></div>' +
     '<div class="banner warn small"><b>Disclaimer:</b> This app is not a substitute for a physical therapist. Stop and seek advice if pain shoots down your leg or you notice numbness or tingling.</div>' +
-    '<p class="footer-note">Gym Buddy · data stored locally in this browser (' + S.sessions.length + ' sessions)</p><p class="powered"><a href="https://goatfish.dev/" target="_blank" rel="noopener"><img src="images/goatfish-logo.png" alt="" width="27" height="16">Powered by GoatFish</a></p>';
+    '<p class="footer-note">Gym Buddy · data stored locally in this browser (' + S.sessions.length + ' sessions)</p><p class="storylink"><button type="button" data-story-open>Why I made Gym Buddy</button></p><p class="powered"><a href="https://goatfish.dev/" target="_blank" rel="noopener"><img src="images/goatfish-logo.png" alt="" width="27" height="16">Powered by GoatFish</a></p>';
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-set]');
@@ -1135,6 +1135,38 @@ function liveInfo(card, setIdx) {
   return { day: S.draft.day, dayTitle: shortTitle(S.draft.day), exercise, setNo, setOf, setsDone: done, setsTotal: main.length, startedAt: S.draft.startTs || Date.now() };
 }
 function emitLive(card, setIdx) { const info = liveInfo(card, setIdx); if (info) emit('live', info); }
+
+/* ------------------------------------------------------------------ origin story pop-up */
+const STORY_KEY = 'gymbuddy.storySeen';
+const story = $('#story');
+function openStory() {
+  if (story.open) return;
+  story.showModal(); story.scrollTop = 0;
+  $('#story-go').focus({ preventScroll: true });
+  try { localStorage.setItem(STORY_KEY, '1'); } catch (e) { /* ignore */ }
+}
+function midWorkout() {
+  if (CD || IT.running || TCI.running) return true;
+  const d = S.draft; /* a draft left unfinished for 6+ hours is not a workout in progress */
+  return hasActivity(d) && !(d.startTs && Date.now() - d.startTs > 6 * 36e5);
+}
+/* once per device; if busy (workout, another dialog, invite link) it waits for a later open */
+function maybeShowStory() {
+  try { if (localStorage.getItem(STORY_KEY)) return; } catch (e) { return; }
+  if (midWorkout() || dlg.open) return;
+  openStory();
+}
+/* the backdrop is the only way to click the dialog element itself: the card fills it */
+story.addEventListener('click', e => { if (e.target === story || e.target.closest('[data-story-close]')) story.close(); });
+story.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const f = $$('button', story), first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-story-open]')) openStory(); });
+const inviteOpen = /[?&]join=/.test(location.search); /* social.js strips ?join= from the URL early */
+if (!inviteOpen) setTimeout(maybeShowStory, 700);
 
 /* ------------------------------------------------------------------ boot */
 $$('.tabs button').forEach(b => b.addEventListener('click', () => { tab = b.dataset.tab; render(); }));

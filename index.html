@@ -31,6 +31,17 @@
 </nav>
 
 <dialog id="dlg"></dialog>
+<dialog id="story" role="dialog" aria-modal="true" aria-labelledby="story-title">
+  <div class="story-card">
+    <button type="button" class="story-x" data-story-close aria-label="Close">×</button>
+    <h2 id="story-title">Why I made Gym Buddy</h2>
+    <p>I spent years as a classroom teacher, on my feet all day and surrounded by people. Then I moved to a desk job on a fully remote team. My body felt the change (anterior pelvic tilt and the occasional sciatica flare), and I missed feeling connected.</p>
+    <p>I'm not chasing a number on the scale. I want a strong, able body for life, steady energy through the day, healthy check-ups, and to honor my body as it ages.</p>
+    <p>So I built the app I wished I had: 30-minute back-friendly workouts, plans for travel weeks, simple meals, and a squad to cheer each other on.</p>
+    <p>I hope it helps you feel good in your body <span style="white-space:nowrap">too. 💜</span><br>— Yamini</p>
+    <button type="button" class="btn primary block" id="story-go" data-story-close>Let's go ✦</button>
+  </div>
+</dialog>
 <div id="toast" class="toast" hidden></div>
 
 <script src="motion.js"></script>
