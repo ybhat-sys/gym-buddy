@@ -58,9 +58,20 @@ button,.btn{font:inherit}
 .chip.sel small{color:var(--ink)}
 .chip.done::after{content:"✓";color:var(--ok);font-size:12px;font-weight:700}
 .chip.rest{border-style:dashed;color:var(--muted);border-color:var(--muted)}
-.chip.travel{width:calc(100% - 8px);margin:0 4px 8px;min-height:52px;background:var(--blue);font-size:18px;flex-direction:row;flex-wrap:wrap;column-gap:10px;letter-spacing:.04em}
-.chip.travel small{font-size:12px;color:var(--ink)}
+.chips.paused .chip{padding:4px 7px;opacity:.65}
+.chips.paused .chip.sel{opacity:1}
+.travelrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 4px 4px}
+.chip.travel{min-width:0;width:100%;padding:4px;background:var(--blue);font-size:18px;letter-spacing:.04em}
+.chip.travel small{color:var(--ink)}
 .chip.travel.sel{background:var(--lav)}
+.tripcard{padding:8px 12px}
+.tripcard.on{background:var(--mint);box-shadow:var(--shadow)}
+#tc{scroll-margin-top:84px}
+.interval.tc{margin-top:0}
+.interval.tc .move{font:600 22px/1.2 var(--display);letter-spacing:.03em;margin-top:4px;min-height:27px}
+.interval.tc img{display:block;width:150px;height:150px;object-fit:contain;margin:8px auto 0;background:#fff;border:1px solid var(--ink);border-radius:12px}
+.interval.tc .t{font-size:96px}
+h3.libsub{margin:14px 2px 2px;text-transform:uppercase;letter-spacing:.08em;color:var(--accent-text)}
 .bandrow{display:flex;align-items:center;gap:8px;margin-top:8px}
 .bandrow .hd{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:34px}
 .bandrow .seg button{min-height:40px;padding:0 14px;font-size:14px}

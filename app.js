@@ -4,6 +4,7 @@
 
 /* ------------------------------------------------------------------ data */
 const IMG = id => 'images/' + id + '.png';
+const TRAVEL_CAT = 'Travel (mini band & bodyweight)';
 const MOTION = window.GBMotion || { hasVideo: () => false, scan() {}, reducedMotion: () => false };
 
 const EX = {
@@ -107,30 +108,66 @@ const EX = {
     cues: ['Walk tall, ribs down, glutes engaged.', 'Easy pace — you can talk comfortably.', 'Relaxed arms, eyes forward.'],
     mistake: 'Slouching forward or over-striding.' },
 
-  'banded-glute-bridge': { name: 'Banded glute bridge', cat: 'Travel / mini band',
+  'banded-glute-bridge': { name: 'Banded glute bridge', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Band just above the knees, feet hip-width.', 'Press knees gently out, tuck the tailbone, lift.', 'Squeeze your glutes at the top, then lower with control.'],
     mistake: 'Letting the knees fall in, or arching the low back to lift higher.' },
-  'banded-squat': { name: 'Banded squat to chair / bed edge', cat: 'Travel / mini band',
+  'banded-squat': { name: 'Banded squat to chair / bed edge', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Band above the knees, chair or bed edge behind you.', 'Sit back until you lightly touch, knees tracking over toes.', 'Chest tall, ribs down, stand through the whole foot.'],
     mistake: 'Knees caving inward, or flopping down onto the seat.' },
-  'monster-walk': { name: 'Banded monster walk', cat: 'Travel / mini band',
+  'monster-walk': { name: 'Banded monster walk', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Band above the knees, slight squat.', 'Small diagonal steps forward, then back the same way.', 'Keep the band taut and your head at one height.'],
     mistake: 'Big waddling steps that let the knees cave in or the torso sway.' },
-  'banded-single-leg-bridge': { name: 'Banded single-leg glute bridge', cat: 'Travel / mini band',
+  'banded-single-leg-bridge': { name: 'Banded single-leg glute bridge', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Band above the knees, one foot planted, other knee lifted.', 'Tuck the tailbone and drive through the planted heel.', 'Hips level, pause a second at the top.'],
     mistake: 'Letting the free side drop, or arching the back to get higher.' },
-  'donkey-kick': { name: 'Banded donkey kick', cat: 'Travel / mini band',
+  'donkey-kick': { name: 'Banded donkey kick', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Hands under shoulders, knees under hips, band above knees.', 'Keep the knee bent and press the heel up, ribs down.', 'Stop when the thigh is about level with your back.', 'Back or leg flaring? Skip these and do extra glute bridges.'],
     mistake: 'Arching the low back to kick higher.' },
-  'fire-hydrant': { name: 'Banded fire hydrant', cat: 'Travel / mini band',
+  'fire-hydrant': { name: 'Banded fire hydrant', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['On hands and knees, band just above the knees.', 'Lift the bent knee out to the side, only as far as hips stay level.', 'Lower slowly; press the floor away with your hands.'],
     mistake: 'Rolling the whole body to one side to get the knee higher.' },
-  'side-lying-leg-raise': { name: 'Side-lying banded leg raise', cat: 'Travel / mini band',
+  'side-lying-leg-raise': { name: 'Side-lying banded leg raise', cat: TRAVEL_CAT, sub: 'Lower',
     cues: ['Lie on your side, hips stacked, band above knees or ankles.', 'Lift the straight top leg slightly behind you, toes forward.', 'A small, slow lift is plenty.'],
     mistake: 'Toes turning up and hips rolling back to lift higher.' },
-  'band-pull-apart': { name: 'Mini-band pull-apart', cat: 'Travel / mini band',
+  'band-pull-apart': { name: 'Mini-band pull-apart', cat: TRAVEL_CAT, sub: 'Upper',
     cues: ['Band around wrists, arms straight in front at shoulder height.', 'Pull apart, drawing shoulder blades back and together.', 'Return slowly, ribs down.'],
-    mistake: 'Shrugging toward the ears or leaning back.' }
+    mistake: 'Shrugging toward the ears or leaning back.' },
+  'incline-push-up': { name: 'Incline push-up (bed or desk)', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Hands on a sturdy desk or bed edge, a bit wider than shoulders.', 'One straight line from head to heels: tuck the tailbone, squeeze glutes.', 'Lower your chest to the edge, elbows angled back, then press away.', 'Easier: higher surface. Harder: lower it, down to the floor. Optional: band around your wrists.'],
+    mistake: 'Hips sagging and the low back arching.' },
+  'banded-face-pull': { name: 'Banded face pull', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Band around your wrists, hands in front of your forehead.', 'Pull the wrists apart toward your temples, elbows high.', 'Squeeze shoulder blades, pause, return slowly.'],
+    mistake: 'Elbows dropping, or the chin poking forward.' },
+  'banded-overhead-press': { name: 'Banded overhead press', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Band around your wrists, hands at head height.', 'Keep pressing out as you press up.', 'Ribs down and glutes tight the whole way.'],
+    mistake: 'Arching the low back to get the arms overhead.' },
+  'banded-external-rotation': { name: 'Banded external rotation', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Elbows bent 90° and tucked into your sides, band around wrists.', 'Rotate the forearms out, elbows stay put.', 'Return slowly; shoulders stay down.'],
+    mistake: 'Elbows drifting away from your sides.' },
+  'chair-dip': { name: 'Chair triceps dip (shallow)', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Sturdy chair that will not slide. Hands on the front edge, hips just off the seat.', 'Bend the elbows only a little (about 45–60°), pointing back.', 'Shoulders away from ears, feet flat and close enough to help.', 'Any front-of-shoulder pinch? Make it smaller or skip it.'],
+    mistake: 'Dropping deep so the shoulders roll forward.' },
+  'banded-bicep-curl': { name: 'Banded biceps curl', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['One hand anchors the band against your hip or thigh.', 'Curl with the other, palm up, elbow pinned to your side.', 'Lower slowly, then swap sides.'],
+    mistake: 'Swinging the elbow forward or leaning back.' },
+  'banded-y-raise': { name: 'Banded Y-raise', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['Band around your wrists, arms long.', 'Raise into a wide Y, pushing gently out on the band.', 'Only as high as you can with ribs down.'],
+    mistake: 'Shrugging to the ears or arching the back.' },
+  'plank-shoulder-tap': { name: 'Plank shoulder taps', cat: TRAVEL_CAT, sub: 'Upper',
+    cues: ['High plank, feet wider than hips.', 'Tap the opposite shoulder without letting your hips rock.', 'Hands on the bed edge makes it kinder.'],
+    mistake: 'Hips swinging side to side or sagging.' },
+  'march-high-knees': { name: 'Marching high knees', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['March tall, lifting knees toward hip height.', 'Opposite arm drives with each knee.', 'Soft, quiet feet. No hopping.'],
+    mistake: 'Leaning back to lift the knee higher.' },
+  'low-impact-skater': { name: 'Low-impact skater steps', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Step side to side, tapping the other foot behind.', 'Soft knee on the standing leg, arms swing across.', 'Stay light; no leaping.'],
+    mistake: 'Collapsing the front knee inward or rounding the back.' },
+  'incline-mountain-climber': { name: 'Slow mountain climbers (hands on bed)', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Hands on the bed edge, shoulders over wrists.', 'Draw one knee in, set it back, switch. Slow is good.', 'Back stays flat; bring the knee only as far as it stays flat.'],
+    mistake: 'Rounding the low back to pull the knee higher.' },
+  'squat-to-reach': { name: 'Squat-to-reach', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Comfortable half squat, chest up.', 'Stand and reach both arms overhead.', 'Ribs down at the top, glutes squeezed.'],
+    mistake: 'Squatting so deep that the low back tucks under, or arching on the reach.' }
 };
 const exName = id => (EX[id] && EX[id].name) || id;
 
@@ -195,7 +232,7 @@ const DAYS = {
       { id: 'childs-pose', name: '5 min extra stretching (hip flexors, figure-4, child’s pose)', sets: 1, checkOnly: true, dose: '5 min' }
     ] }
   ] },
-  T: { title: 'Travel Day ✈ · Mini band only', blocks: [{ title: 'Main event · supersets, rest 30–45s', items: [
+  T: { name: 'Travel · Lower', title: 'Mini band glutes & hips', blocks: [{ title: 'Main event · supersets, rest 30–45s', items: [
     { id: 'banded-glute-bridge', tag: '1a', sets: 3, rmin: 15, rmax: 15, banded: true },
     { id: 'dead-bug', tag: '1b', sets: 3, rmin: 8, rmax: 8, per: '/side' },
     { id: 'banded-squat', tag: '2a', sets: 3, rmin: 12, rmax: 12, banded: true },
@@ -206,13 +243,34 @@ const DAYS = {
     { id: 'fire-hydrant', tag: '4b', sets: 2, rmin: 12, rmax: 12, per: '/side', banded: true },
     { id: 'side-lying-leg-raise', tag: '5a', sets: 2, rmin: 15, rmax: 15, per: '/side', banded: true },
     { id: 'band-pull-apart', tag: '5b', sets: 2, rmin: 15, rmax: 15, banded: true }
-  ] }] }
+  ] }] },
+  TU: { name: 'Travel · Upper', title: 'Upper body & core', blocks: [{ title: 'Main event · supersets, rest 30–45s', items: [
+    { id: 'incline-push-up', tag: '1a', sets: 3, rmin: 10, rmax: 10, step: 'try a lower surface' },
+    { id: 'band-pull-apart', tag: '1b', sets: 3, rmin: 15, rmax: 15, banded: true },
+    { id: 'banded-overhead-press', tag: '2a', sets: 3, rmin: 12, rmax: 12, banded: true },
+    { id: 'banded-face-pull', tag: '2b', sets: 3, rmin: 15, rmax: 15, banded: true },
+    { id: 'banded-external-rotation', tag: '3a', sets: 2, rmin: 12, rmax: 12, banded: true },
+    { id: 'banded-y-raise', tag: '3b', sets: 2, rmin: 10, rmax: 10, banded: true },
+    { id: 'chair-dip', tag: '4a', sets: 2, rmin: 8, rmax: 8 },
+    { id: 'banded-bicep-curl', tag: '4b', sets: 2, rmin: 12, rmax: 12, per: '/side', banded: true },
+    { id: 'plank-shoulder-tap', tag: '5a', sets: 2, rmin: 8, rmax: 8, per: '/side' },
+    { id: 'dead-bug', tag: '5b', sets: 2, rmin: 8, rmax: 8, per: '/side' }
+  ] }] },
+  TC: { name: 'Travel · Cardio', title: 'Low-impact intervals', blocks: [{ title: 'Intervals · 40s on, 20s off', circuit: true, items: [
+    { id: 'march-high-knees' },
+    { id: 'low-impact-skater' },
+    { id: 'band-lateral-walk', name: 'Banded lateral shuffle' },
+    { id: 'incline-mountain-climber' },
+    { id: 'squat-to-reach' }
+  ].map(it => Object.assign(it, { sets: 4, checkOnly: true, dose: '40s on / 20s off' })) }] }
 };
 
-/* Travel Day ('T') sits outside the A–E rotation but counts like any other workout. */
-const TRAVEL = 'T';
+/* Travel workouts sit outside the A–E rotation but count like any other workout.
+   'T' stays the code for Travel · Lower so older history still reads correctly. Codes must be ≤4 chars. */
+const TRAVEL_SEQ = ['T', 'TU', 'TC'];
+const isTravel = k => TRAVEL_SEQ.indexOf(k) >= 0;
 const BANDS = ['light', 'medium', 'heavy'];
-const dayName = k => k === TRAVEL ? 'Travel Day ✈' : 'Day ' + k;
+const dayName = k => isTravel(k) ? DAYS[k].name + ' ✈' : 'Day ' + k;
 
 const PRESETS = {
   treadmill: { name: 'Curved treadmill', img: 'curved-treadmill', work: 30, rest: 90, rounds: 7, wl: 'HARD', rl: 'WALK', tip: '30s hard / 90s walk × 6–7' },
@@ -223,6 +281,8 @@ const PRESETS = {
 /* flare-up substitutions */
 function flareBlocks(day, blocks) {
   return blocks.map(b => {
+    if (b.circuit) return { title: 'Easy walk — 20 min (flare day: no intervals)', items: [
+      { id: 'easy-walk', name: '20 min easy walk (outside, hallway or treadmill)', sets: 1, checkOnly: true, dose: '20 min easy', flareSwap: true }] };
     if (b.cardio) return { title: 'Easy walk — 15 min (flare day: no rower / intervals)', items: [
       { id: 'easy-walk', name: '15 min easy walk, curved treadmill', sets: 1, checkOnly: true, dose: '15 min easy', flareSwap: true }] };
     return Object.assign({}, b, { items: b.items.map(it => {
@@ -230,6 +290,7 @@ function flareBlocks(day, blocks) {
       if (it.id === 'bulgarian-split-squat') return { id: 'bird-dog', tag: it.tag, name: 'Bird dog (flare swap for split squat)', sets: 3, rmin: 8, rmax: 8, per: '/side', flareSwap: true };
       if (it.id === 'donkey-kick') return { id: 'glute-bridge', tag: it.tag, name: 'Glute bridge (flare swap for donkey kick)', sets: 2, rmin: 12, rmax: 12, flareSwap: true };
       if (it.id === 'monster-walk') return { id: 'bird-dog', tag: it.tag, name: 'Bird dog (flare swap for monster walk)', sets: 2, rmin: 8, rmax: 8, per: '/side', flareSwap: true };
+      if (it.id === 'plank-shoulder-tap') return { id: 'bird-dog', tag: it.tag, name: 'Bird dog (flare swap for plank taps)', sets: 2, rmin: 8, rmax: 8, per: '/side', flareSwap: true };
       if (it.walkOnlyName) return Object.assign({}, it, { name: it.walkOnlyName, flareSwap: true });
       return it;
     }) });
@@ -238,7 +299,7 @@ function flareBlocks(day, blocks) {
 
 /* ------------------------------------------------------------------ state */
 const KEY = 'gymbuddy.v1';
-const DEFAULTS = { unit: 'lb', daysPerWeek: 4, flare: false, restSecs: 60, autoRest: true };
+const DEFAULTS = { unit: 'lb', daysPerWeek: 4, flare: false, restSecs: 60, autoRest: true, traveling: false, tcRounds: 4 };
 function normalize(d) {
   d = d || {};
   return { settings: Object.assign({}, DEFAULTS, d.settings || {}), sessions: Array.isArray(d.sessions) ? d.sessions : [], draft: d.draft || null };
@@ -271,8 +332,13 @@ const wFmt = lb => (lb === '' || lb == null || isNaN(lb)) ? '' : String(toDisp(+
 const sessionsSorted = () => S.sessions.slice().sort((a, b) => new Date(a.date) - new Date(b.date));
 const seq = () => S.settings.daysPerWeek === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
 
+/* In travel mode: Lower → Upper → Cardio. Otherwise A–E, ignoring travel workouts and anything logged on a trip. */
 function nextDay() {
-  const s = sessionsSorted().filter(x => x.day !== TRAVEL); if (!s.length) return 'A';
+  if (S.settings.traveling) {
+    const t = sessionsSorted().filter(x => isTravel(x.day));
+    return t.length ? TRAVEL_SEQ[(TRAVEL_SEQ.indexOf(t[t.length - 1].day) + 1) % TRAVEL_SEQ.length] : 'T';
+  }
+  const s = sessionsSorted().filter(x => !isTravel(x.day) && !x.trip); if (!s.length) return 'A';
   const q = seq(); const i = q.indexOf(s[s.length - 1].day);
   return i < 0 ? 'A' : q[(i + 1) % q.length];
 }
@@ -389,6 +455,79 @@ function renderIT() {
   $('#it-rounds-n').textContent = IT.rounds;
 }
 
+/* travel cardio circuit: auto-advances move by move, ticking each finished round */
+const TC_WORK = 40, TC_OFF = 20, TC_READY = 8;
+const TCI = { phase: 'idle', step: 0, end: 0, remain: 0, running: false, iv: null };
+const tcMoves = () => DAYS.TC.blocks[0].items;
+const tcRounds = () => S.settings.tcRounds === 3 ? 3 : 4;
+const tcTotal = () => tcRounds() * tcMoves().length;
+const tcKey = step => { const n = tcMoves().length, i = step % n; return 'm0.' + i + ':' + tcMoves()[i].id + '#' + Math.floor(step / n); };
+const tcName = step => { const it = tcMoves()[step % tcMoves().length]; return it.name || exName(it.id); };
+function tcReset() { clearInterval(TCI.iv); Object.assign(TCI, { iv: null, running: false, phase: 'idle', step: 0, remain: 0 }); renderTC(); }
+function tcSet(phase, secs, from) { TCI.phase = phase; TCI.end = (from || Date.now()) + secs * 1000; TCI.remain = secs; }
+function tcRun() { TCI.running = true; TCI.end = Date.now() + TCI.remain * 1000; clearInterval(TCI.iv); TCI.iv = setInterval(tcTick, 200); }
+function tcStart() {
+  keepAwake(); startIfNeeded();
+  if (TCI.phase === 'idle' || TCI.phase === 'done') {
+    let first = 0; while (first < tcTotal() && S.draft.checks[tcKey(first)]) first++;
+    TCI.step = first % tcTotal(); tcSet('ready', TC_READY); beep(1, 520);
+  }
+  tcRun(); save(); renderTC(); emitLive(null);
+  const box = $('#tc'); if (box) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+function tcPause() { if (!TCI.running) return; TCI.remain = Math.max(0, (TCI.end - Date.now()) / 1000); TCI.running = false; clearInterval(TCI.iv); renderTC(); }
+function tcSkip() {
+  if (TCI.phase === 'idle' || TCI.phase === 'done') return;
+  if (TCI.step >= tcTotal() - 1) { TCI.phase = 'done'; TCI.running = false; clearInterval(TCI.iv); }
+  else { if (TCI.phase !== 'ready') TCI.step++; tcSet(TCI.phase === 'ready' ? 'work' : 'ready', TCI.phase === 'ready' ? TC_WORK : 5); }
+  renderTC();
+}
+function tcMark(step) {
+  const k = tcKey(step); S.draft.checks[k] = true; save();
+  const box = $('[data-chk="' + k + '"]');
+  if (box) { box.checked = true; updateCounts(); emitLive(box.closest('[data-card]')); }
+}
+function tcTick() {
+  if (!TCI.running) return;
+  if (!S.draft || S.draft.day !== 'TC') return tcReset();
+  let cue = null;
+  while (TCI.running && TCI.end <= Date.now()) {
+    if (TCI.phase === 'ready') { tcSet('work', TC_WORK, TCI.end); cue = [2, 880]; }
+    else if (TCI.phase === 'work') {
+      tcMark(TCI.step);
+      if (TCI.step >= tcTotal() - 1) { TCI.phase = 'done'; TCI.running = false; clearInterval(TCI.iv); cue = [3, 660]; }
+      else { tcSet('off', TC_OFF, TCI.end); cue = [1, 520]; }
+    } else { TCI.step++; tcSet('work', TC_WORK, TCI.end); cue = [2, 880]; }
+  }
+  if (cue) beep(cue[0], cue[1]);
+  if (TCI.running) TCI.remain = (TCI.end - Date.now()) / 1000;
+  renderTC();
+}
+function renderTC() {
+  const box = $('#tc'); if (!box) return;
+  const ph = TCI.phase, n = tcMoves().length;
+  const show = ph === 'off' ? TCI.step + 1 : (ph === 'done' ? tcTotal() - 1 : TCI.step);
+  const it = tcMoves()[show % n];
+  $('#tc-panel').className = 'interval tc ' + (ph === 'work' ? 'work' : ph === 'off' ? 'rest' : ph === 'ready' ? 'ready' : '');
+  $('#tc-ph').textContent = { idle: 'READY WHEN YOU ARE', ready: 'GET READY', work: 'GO', off: 'BREATHE · NEXT UP', done: 'DONE — NICE WORK ✦' }[ph];
+  $('#tc-move').textContent = ph === 'done' ? 'Cool-down time' : tcName(show);
+  $('#tc-t').textContent = mmss(ph === 'idle' ? TC_WORK : (ph === 'done' ? 0 : TCI.remain));
+  const img = $('#tc-img'); if (img.getAttribute('src') !== IMG(it.id)) { img.src = IMG(it.id); img.alt = tcName(show) + ' form'; }
+  $('#tc-round').textContent = 'Round ' + (Math.floor(show / n) + 1) + ' / ' + tcRounds() + ' · move ' + (show % n + 1) + ' / ' + n +
+    (ph === 'work' && TCI.step < tcTotal() - 1 ? ' · next: ' + tcName(TCI.step + 1) : '');
+  const go = $('#tc-go'); go.textContent = TCI.running ? '⏸ Pause' : (ph === 'idle' || ph === 'done' ? '▶ Start intervals' : '▶ Resume'); go.dataset.tc = TCI.running ? 'pause' : 'start';
+  $('#tc-skip').disabled = ph === 'idle' || ph === 'done';
+}
+function circuitBlock(d) {
+  const r = tcRounds();
+  return '<div class="card" id="tc"><div id="tc-panel" class="interval tc"><div class="ph" id="tc-ph"></div><div class="move" id="tc-move"></div><img id="tc-img" alt=""><div class="t" id="tc-t" role="timer">00:40</div><div class="small muted" id="tc-round"></div></div>' +
+    '<div class="row wrap" style="margin-top:10px"><button id="tc-go" class="btn primary grow" data-tc="start">▶ Start intervals</button><button id="tc-skip" class="btn" data-tc="skip">Skip ›</button><button class="btn" data-tc="reset">Reset</button></div>' +
+    '<div class="seg" style="margin-top:10px">' + [3, 4].map(k => '<button type="button" data-tcrounds="' + k + '" class="' + (k === r ? 'sel' : '') + '" aria-pressed="' + (k === r) + '">' + k + ' rounds · ' + (k * tcMoves().length) + ' min</button>').join('') + '</div>' +
+    '<div class="banner info" style="margin-bottom:4px">Hotel gym? 20 min incline walk or bike intervals instead.</div>' +
+    '<label class="checkrow"><input type="checkbox" data-chk="hotelgym"' + (d.checks.hotelgym ? ' checked' : '') + '> I did the hotel gym option</label></div>';
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (TCI.running || IT.running || CD)) keepAwake(); });
+
 /* ------------------------------------------------------------------ progression helpers */
 function lastEntry(ex) {
   const s = sessionsSorted();
@@ -404,6 +543,12 @@ function lastWeight(ex) {
 }
 function readyToAdd(ex) {
   const e = lastEntry(ex); if (!e || !e.weighted || !e.rmax) return false;
+  const d = e.sets.filter(s => s.done);
+  return d.length >= (e.planSets || 1) && d.every(s => +s.r >= e.rmax);
+}
+
+function readyToStep(ex) {
+  const e = lastEntry(ex); if (!e || !e.rmax) return false;
   const d = e.sets.filter(s => s.done);
   return d.length >= (e.planSets || 1) && d.every(s => +s.r >= e.rmax);
 }
@@ -480,7 +625,7 @@ function exerciseCard(it, uidKey, section, d) {
   const hold = it.secs && section !== 'main' ? '<button class="btn small" data-hold="' + (it.secs) + '" data-label="' + esc(name) + '">⏱ ' + it.secs + 's</button>' : (it.hold ? '<button class="btn small" data-hold="' + it.hold + '" data-label="' + esc(name) + '">⏱ ' + it.hold + 's</button>' : '');
   const flare = it.flareSwap ? '<span class="badge warn">Flare swap</span> ' : '';
   const lvl = it.banded ? bandLevelUp(it.id) : null;
-  const upBadge = it.weighted && readyToAdd(it.id) ? ' <span class="badge up">Ready to level up ↑</span>' : (lvl ? ' <span class="badge up">Ready to level up ↑ ' + lvl + '</span>' : '');
+  const upBadge = it.weighted && readyToAdd(it.id) ? ' <span class="badge up">Ready to level up ↑</span>' : (lvl ? ' <span class="badge up">Ready to level up ↑ ' + lvl + '</span>' : (it.step && readyToStep(it.id) ? ' <span class="badge up">Ready to level up ↑ ' + it.step + '</span>' : ''));
 
   /* checklist style: warm-up, cool-down and check-only blocks */
   if (section !== 'main' || it.checkOnly) {
@@ -538,9 +683,10 @@ function cardioBlock(d) {
 
 function renderWorkout(v) {
   const q = seq(); const nd = nextDay();
-  /* a Travel Day that was only peeked at doesn't stick: next visit opens the rotation again */
-  if (!viewDay || (!DAYS[viewDay])) viewDay = (S.draft && (S.draft.day !== TRAVEL || hasActivity(S.draft)) && S.draft.day) || nd;
-  const travel = viewDay === TRAVEL;
+  /* a workout that was only peeked at doesn't stick if it isn't part of the current rotation */
+  const trip = !!S.settings.traveling;
+  if (!viewDay || (!DAYS[viewDay])) viewDay = (S.draft && (hasActivity(S.draft) || (!trip && !isTravel(S.draft.day))) && S.draft.day) || nd;
+  const travel = isTravel(viewDay);
   const d = ensureDraft(viewDay);
   d.flare = S.settings.flare;
   const day = DAYS[viewDay];
@@ -552,17 +698,26 @@ function renderWorkout(v) {
   const strip = (S.settings.daysPerWeek === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'R', 'C', 'D', 'E']).map(k => {
     if (k === 'R') return '<button class="chip rest" disabled>Rest<small>day</small></button>';
     const opt = k === 'E' && S.settings.daysPerWeek === 4;
-    return '<button class="chip' + (k === viewDay ? ' sel' : '') + (doneThisWeek.has(k) ? ' done' : '') + '" data-day="' + k + '">' + k + '<small>' + (k === nd ? 'NEXT' : opt ? 'optional' : '&nbsp;') + '</small></button>';
+    return '<button class="chip' + (k === viewDay ? ' sel' : '') + (doneThisWeek.has(k) ? ' done' : '') + '" data-day="' + k + '">' + k + '<small>' + (k === nd ? 'NEXT' : trip ? 'paused' : opt ? 'optional' : '&nbsp;') + '</small></button>';
   }).join('');
 
-  const travelPick = '<button class="chip travel' + (travel ? ' sel' : '') + (doneThisWeek.has(TRAVEL) ? ' done' : '') + '" data-day="' + TRAVEL + '" aria-pressed="' + travel + '">' +
-    '<span>Travel Day ✈</span><small>Mini band only · hotel-room friendly</small></button>';
-  let html = '<div id="social-live"></div><div class="chips" role="tablist" aria-label="Pick workout day">' + strip + '</div>' + travelPick +
-    '<div class="sec-title"><h2 style="margin:4px 0">' + (travel ? '' : 'Day ' + viewDay + ' · ') + esc(day.title) + '</h2></div>' +
-    '<div class="card"><div class="switch"><label for="flare"><b>Flare-up day</b><div class="small muted">' + (travel ? 'Swaps donkey kicks &amp; monster walk' : 'Swaps RDL, rower &amp; split squat') + ' for gentler moves</div></label>' +
+  const travelPick = '<div class="travelrow" role="group" aria-label="Travel workouts">' + TRAVEL_SEQ.map(k =>
+    '<button class="chip travel' + (k === viewDay ? ' sel' : '') + (doneThisWeek.has(k) ? ' done' : '') + '" data-day="' + k + '" aria-pressed="' + (k === viewDay) + '" aria-label="' + esc(DAYS[k].name) + '">' +
+    '<span>' + DAYS[k].name.split(' · ')[1] + '</span><small>' + (trip && k === nd ? 'NEXT ✈' : 'Travel ✈') + '</small></button>').join('') + '</div>';
+  const wkCount = weekCount(new Date());
+  const tripCard = '<div class="card tripcard' + (trip ? ' on' : '') + '"><div class="switch"><label for="traveling"><b>I’m traveling</b><div class="small muted">' +
+    (trip ? 'A–E is paused. Lower → Upper → Cardio, around 4–5 a week if it feels good. ' + wkCount + ' done this week.' : 'Cycles the travel workouts and pauses A–E') + '</div></label>' +
+    '<input type="checkbox" id="traveling"' + (trip ? ' checked' : '') + '></div></div>';
+  const flareHint = { T: 'Swaps donkey kicks &amp; monster walk for gentler moves', TU: 'Swaps plank taps for bird dogs', TC: 'Swaps the intervals for an easy walk' }[viewDay] || 'Swaps RDL, rower &amp; split squat for gentler moves';
+  const flareNote = { T: 'Skipping donkey kicks &amp; monster walk. Bridges and bird dogs step in — be kind to your body.', TU: 'Bird dogs replace plank taps. Keep the band light and every rep easy.', TC: 'No intervals today. A gentle walk is plenty — be kind to your body.' }[viewDay] ||
+    'Skipping RDL, rower &amp; Bulgarian split squat. Today is gentle walking, bridges, bird dogs, dead bugs and nerve glides — be kind to your body.';
+  const tripNote = { T: 'skip donkey kicks if your back or leg flares — swap in extra glute bridges.', TU: 'keep ribs down on every press. If your back starts arching, drop a band level.', TC: 'no jumping, no deep bending. If your leg grumbles, turn on Flare-up day for an easy walk.' }[viewDay];
+  let html = '<div id="social-live"></div><div class="chips' + (trip ? ' paused' : '') + '" role="tablist" aria-label="Pick workout day">' + strip + '</div>' + travelPick + tripCard +
+    '<div class="sec-title"><h2 style="margin:4px 0">' + esc((travel ? dayName(viewDay) : 'Day ' + viewDay) + ' · ' + day.title) + '</h2></div>' +
+    '<div class="card"><div class="switch"><label for="flare"><b>Flare-up day</b><div class="small muted">' + flareHint + '</div></label>' +
     '<input type="checkbox" id="flare"' + (S.settings.flare ? ' checked' : '') + '></div></div>' +
-    (S.settings.flare ? '<div class="banner flare"><b>Flare-up day is on.</b> ' + (travel ? 'Skipping donkey kicks &amp; monster walk. Bridges and bird dogs step in — be kind to your body.' : 'Skipping RDL, rower &amp; Bulgarian split squat. Today is gentle walking, bridges, bird dogs, dead bugs and nerve glides — be kind to your body.') + '</div>' : '') +
-    (travel && !S.settings.flare ? '<div class="banner info">✈ <b>Travel sciatica note:</b> skip donkey kicks if your back or leg flares — swap in extra glute bridges.</div>' : '') +
+    (S.settings.flare ? '<div class="banner flare"><b>Flare-up day is on.</b> ' + flareNote + '</div>' : '') +
+    (travel && !S.settings.flare ? '<div class="banner info">✈ <b>Travel sciatica note:</b> ' + tripNote + '</div>' : '') +
     '<div class="banner warn"><b>Sciatica safety:</b> stop if pain shoots down your leg or you feel numbness or tingling — no heroics today.</div>' +
     '<div class="card row"><span id="elapsed" class="grow"><b>Not started</b></span><button id="startbtn" class="btn primary small" data-act="start">Let’s go ✦</button></div>';
 
@@ -572,6 +727,7 @@ function renderWorkout(v) {
   blocks.forEach((b, bi) => {
     html += '<div data-sec="main' + bi + '" class="mainsec"><div class="sec-title"><h2>' + esc(b.title) + '</h2><span class="badge" id="cnt-main' + bi + '"></span></div>';
     if (b.cardio) html += cardioBlock(d);
+    if (b.circuit) { html += circuitBlock(d); b.items = b.items.map(it => Object.assign({}, it, { sets: tcRounds() })); }
     b.items.forEach((it, i) => { html += exerciseCard(it, 'm' + bi + '.' + i + ':' + it.id, 'main', d); });
     html += '</div>';
   });
@@ -580,11 +736,11 @@ function renderWorkout(v) {
   html += '<div data-sec="cool"><div class="sec-title"><h2>Cool-down · 5 min</h2><span class="badge" id="cnt-cool"></span></div>' +
     cool.map((it, i) => exerciseCard(it, 'c' + i + ':' + it.id, 'cool', d)).join('') + '</div>';
 
-  html += '<div class="banner info"><b>Level-up rule:</b> Hit the top of the rep range on all sets with good form → ' + (travel ? 'go up a band level' : 'add weight') + ' next time. Ticking a set pre-fills the target reps (shown in italics) — tap the box and type to change it if you did fewer.</div>' +
+  html += (viewDay === 'TC' ? '' : '<div class="banner info"><b>Level-up rule:</b> Hit the top of the rep range on all sets with good form → ' + (travel ? 'go up a band level' : 'add weight') + ' next time. Ticking a set pre-fills the target reps (shown in italics) — tap the box and type to change it if you did fewer.</div>') +
     '<button class="btn primary block" data-act="finish" style="margin-top:12px">Done &amp; dusted!</button>' +
     '<p class="footer-note motiv">' + esc(dailyLine()) + '</p><p class="footer-note disc">Not a substitute for a physical therapist.</p>';
   v.innerHTML = html;
-  save(); updateCounts(); updateElapsed(); renderIT();
+  save(); updateCounts(); updateElapsed(); renderIT(); renderTC();
 }
 
 function updateCounts() {
@@ -603,7 +759,7 @@ document.addEventListener('click', e => {
     const nd = dayBtn.dataset.day; if (nd === viewDay) return;
     if (hasActivity(S.draft) && S.draft.day !== nd && !confirm('Switch day and discard the workout in progress?')) return;
     if (S.draft && S.draft.day !== nd) { if (hasActivity(S.draft)) emit('live-end'); S.draft = null; }
-    viewDay = nd; itReset(); return render();
+    viewDay = nd; itReset(); tcReset(); return render();
   }
   const pr = t.closest('[data-preset]'); if (pr) { ensureDraft(viewDay).cardio = pr.dataset.preset; itPreset(pr.dataset.preset); save(); return render(); }
   const it = t.closest('[data-it]');
@@ -613,6 +769,10 @@ document.addEventListener('click', e => {
     else if (a === 'rounds+') { IT.rounds = Math.min(15, IT.rounds + 1); renderIT(); } else if (a === 'rounds-') { IT.rounds = Math.max(1, IT.rounds - 1); renderIT(); }
     return;
   }
+  const tc = t.closest('[data-tc]');
+  if (tc) { const a = tc.dataset.tc; if (a === 'start') tcStart(); else if (a === 'pause') tcPause(); else if (a === 'skip') tcSkip(); else tcReset(); return; }
+  const tr = t.closest('[data-tcrounds]');
+  if (tr) { if (+tr.dataset.tcrounds !== tcRounds()) { S.settings.tcRounds = +tr.dataset.tcrounds; tcReset(); save(); render(); const box = $('#tc'); if (box) box.scrollIntoView({ block: 'start' }); } return; }
   const bd = t.closest('[data-band]');
   if (bd && S.draft) {
     const k = bd.dataset.key; S.draft.band = S.draft.band || {};
@@ -630,7 +790,11 @@ document.addEventListener('click', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (t.id === 'flare') { S.settings.flare = t.checked; save(); return render(); }
+  if (t.id === 'flare') { S.settings.flare = t.checked; tcReset(); save(); return render(); }
+  if (t.id === 'traveling') {
+    S.settings.traveling = t.checked; if (!hasActivity(S.draft)) { S.draft = null; viewDay = null; itReset(); tcReset(); }
+    save(); render(); toast(t.checked ? 'Travel mode on ✈' : 'Welcome home — A–E picks up where you left off'); return;
+  }
   if (!S.draft) return;
   if (t.dataset && t.dataset.chk) {
     S.draft.checks[t.dataset.chk] = t.checked; startIfNeeded();
@@ -642,7 +806,7 @@ document.addEventListener('change', e => {
     s.done = t.checked; startIfNeeded();
     if (t.checked && (s.r === '' || s.r == null) && it) { s.r = it.secs && it.rmin !== it.rmax ? it.rmin : it.rmax; const ri = $('.setr[data-key="' + t.dataset.key + '"][data-i="' + t.dataset.i + '"]'); if (ri) { ri.value = s.r; ri.classList.add('auto'); } }
     if (t.checked) toast('Nailed it ✓');
-    if (t.checked && S.settings.autoRest) startCountdown('Rest', S.draft.day === TRAVEL ? Math.min(45, S.settings.restSecs) : S.settings.restSecs);
+    if (t.checked && S.settings.autoRest) startCountdown('Rest', isTravel(S.draft.day) ? Math.min(45, S.settings.restSecs) : S.settings.restSecs);
     save(); updateCounts(); emitLive(t.closest('[data-card]'), +t.dataset.i); return;
   }
 });
@@ -687,9 +851,11 @@ function finishDialog() {
       const d = S.draft;
       const sess = { id: uid(), date: new Date().toISOString(), day: d.day, flare: !!S.settings.flare, durationSec: Math.round((parseFloat($('#f-min', root).value) || 0) * 60),
         pain: getPain(), notes: $('#f-notes', root).value.trim(), entries };
+      if (S.settings.traveling) sess.trip = true; // logged on a trip: does not advance A–E
+      if (d.day === 'TC' && d.checks.hotelgym) sess.hotelGym = true;
       if (d.day === 'D' && d.checks.cardio && !S.settings.flare) sess.cardio = { type: d.cardio || IT.preset, work: IT.work, rest: IT.rest, rounds: IT.rounds };
       sess.warmDone = $$('[data-sec="warm"] input.cnt:checked').length; sess.coolDone = $$('[data-sec="cool"] input.cnt:checked').length;
-      S.sessions.push(sess); S.draft = null; viewDay = null; save(); dlg.close(); itReset(); stopCountdown();
+      S.sessions.push(sess); S.draft = null; viewDay = null; save(); dlg.close(); itReset(); tcReset(); stopCountdown();
       emit('finish', { session: sess }); emit('session-saved', { session: sess });
       toast('Workout saved — nicely done ✦'); tab = 'progress'; render();
     });
@@ -763,13 +929,13 @@ function renderProgress(v) {
 
   /* calendar */
   const y = calMonth.getFullYear(), m = calMonth.getMonth(); const first = new Date(y, m, 1); const lead = (first.getDay() + 6) % 7; const dim = new Date(y, m + 1, 0).getDate();
-  const byDay = {}; S.sessions.forEach(s => { const k = dkey(new Date(s.date)); (byDay[k] = byDay[k] || []).push(s.day === TRAVEL ? '✈' : s.day); });
+  const byDay = {}; S.sessions.forEach(s => { const k = dkey(new Date(s.date)); (byDay[k] = byDay[k] || []).push(s.day); });
   h += '<h2>Calendar</h2><div class="card"><div class="row" style="justify-content:space-between"><button class="btn small" data-cal="-1" aria-label="Previous month">‹</button><b>' + calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</b><button class="btn small" data-cal="1" aria-label="Next month">›</button></div><div class="spacer"></div><div class="cal">' +
     ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<div class="dow">' + x + '</div>').join('');
   for (let i = 0; i < lead; i++) h += '<div class="d off"></div>';
   const tk = dkey(new Date());
   for (let d = 1; d <= dim; d++) { const k = y + '-' + pad(m + 1) + '-' + pad(d); const has = byDay[k];
-    h += '<div class="d' + (has ? ' has' : '') + (k === tk ? ' today' : '') + '"' + (has ? ' title="' + has.map(x => x === '✈' ? 'Travel Day' : 'Day ' + x).join(', ') + '"' : '') + '>' + d + (has ? '<small>' + has.join('') + '</small>' : '') + '</div>'; }
+    h += '<div class="d' + (has ? ' has' : '') + (k === tk ? ' today' : '') + '"' + (has ? ' title="' + esc(has.map(x => DAYS[x] ? dayName(x) : x).join(', ')) + '"' : '') + '>' + d + (has ? '<small>' + has.map(x => isTravel(x) ? '✈' : x).join('') + '</small>' : '') + '</div>'; }
   h += '</div></div>';
 
   /* weight chart */
@@ -798,7 +964,7 @@ function renderProgress(v) {
     }).join('');
     h += '<div class="card hist"><div class="top"><div><b>' + fmtDate(s.date) + '</b> · ' + esc(dayName(s.day)) + (s.flare ? ' <span class="badge warn">flare</span>' : '') + '<div class="small muted">' + esc((DAYS[s.day] || {}).title || '') + ' · ' + Math.round((s.durationSec || 0) / 60) + ' min</div></div>' + pc + '</div>' +
       (s.notes ? '<div class="small" style="margin-top:6px">“' + esc(s.notes) + '”</div>' : '') +
-      '<details class="tips"><summary>Details</summary><ul class="cues">' + (lines || '<li class="muted">No sets recorded</li>') + '</ul></details>' +
+      '<details class="tips"><summary>Details</summary><ul class="cues">' + (s.hotelGym ? '<li>Hotel gym cardio ✓</li>' : '') + (lines || (s.hotelGym ? '' : '<li class="muted">No sets recorded</li>')) + '</ul></details>' +
       '<div class="row"><button class="btn small grow" data-edit="' + s.id + '">Edit</button><button class="btn small danger grow" data-del="' + s.id + '">Delete</button></div></div>';
   });
   h += '<p class="footer-note">Export / import backups from the Settings tab.</p>';
@@ -826,7 +992,7 @@ function editDialog(id) {
     rows += '</div>' + (en.banded ? '<label class="f">Band level</label><select data-eband="' + ei + '">' + [''].concat(BANDS).map(b => '<option value="' + b + '"' + (b === (en.band || '') ? ' selected' : '') + '>' + (b || 'not logged') + '</option>').join('') + '</select>' : '') + '</div>';
   });
   openDlg('<h2 style="margin-top:0">Edit workout</h2><label class="f">Date</label><input type="date" id="e-date" value="' + dkey(d) + '">' +
-    '<label class="f">Day</label><select id="e-day">' + Object.keys(DAYS).map(k => '<option value="' + k + '"' + (k === s.day ? ' selected' : '') + '>' + (k === TRAVEL ? esc(DAYS[k].title) : 'Day ' + k + ' — ' + esc(DAYS[k].title)) + '</option>').join('') + '</select>' +
+    '<label class="f">Day</label><select id="e-day">' + Object.keys(DAYS).map(k => '<option value="' + k + '"' + (k === s.day ? ' selected' : '') + '>' + esc(dayName(k) + ' — ' + DAYS[k].title) + '</option>').join('') + '</select>' +
     '<label class="f">Duration (minutes)</label><input type="number" class="plain" id="e-min" value="' + Math.round((s.durationSec || 0) / 60) + '">' +
     '<label class="f">Pain level (optional)</label>' + painPicker(s.pain) +
     '<label class="f">Notes</label><textarea id="e-notes">' + esc(s.notes || '') + '</textarea>' +
@@ -865,23 +1031,31 @@ function dailyLine() {
   const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
   return DAILY_LINES[day % DAILY_LINES.length];
 }
+function libCard(id) {
+  const e = EX[id];
+  return '<div class="card" data-lib="' + esc((e.name + ' ' + e.cat + ' ' + (e.sub || '')).toLowerCase()) + '">' + (MOTION.hasVideo(id) ? MOTION.libHTML(id, e.name, MOTION.reducedMotion()) : '<img class="lib-img" data-zoom="' + id + '" src="' + IMG(id) + '" alt="' + esc(e.name) + ' form" loading="lazy">') +
+    '<h3>' + esc(e.name) + (e.flare ? ' <span class="badge warn">Skip on flare days</span>' : '') + '</h3>' + (e.caption ? '<div class="small muted"><i>' + esc(e.caption) + '</i></div>' : '') + '<ul class="cues">' + e.cues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mistake">⚠ Common mistake: ' + esc(e.mistake) + '</div></div>';
+}
+const SUB_NOTES = { Upper: 'Travel · Upper also uses Dead bug.', Cardio: 'The circuit also uses a quicker Band lateral walk (the banded lateral shuffle).' };
 function renderLibrary(v) {
-  const cats = []; Object.keys(EX).forEach(id => { const c = EX[id].cat; if (cats.indexOf(c) < 0) cats.push(c); });
+  const ids = Object.keys(EX);
+  const cats = []; ids.forEach(id => { const c = EX[id].cat; if (cats.indexOf(c) < 0) cats.push(c); });
   let h = '<h2 style="margin-top:4px">Exercise library</h2><input type="text" id="libq" placeholder="Search exercises…" style="margin-bottom:8px">';
   cats.forEach(c => {
-    h += '<h2 data-libcat>' + esc(c) + '</h2>';
-    Object.keys(EX).filter(id => EX[id].cat === c).forEach(id => {
-      const e = EX[id];
-      h += '<div class="card" data-lib="' + esc((e.name + ' ' + c).toLowerCase()) + '">' + (MOTION.hasVideo(id) ? MOTION.libHTML(id, e.name, MOTION.reducedMotion()) : '<img class="lib-img" data-zoom="' + id + '" src="' + IMG(id) + '" alt="' + esc(e.name) + ' form" loading="lazy">') +
-        '<h3>' + esc(e.name) + (e.flare ? ' <span class="badge warn">Skip on flare days</span>' : '') + '</h3>' + (e.caption ? '<div class="small muted"><i>' + esc(e.caption) + '</i></div>' : '') + '<ul class="cues">' + e.cues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mistake">⚠ Common mistake: ' + esc(e.mistake) + '</div></div>';
+    const list = ids.filter(id => EX[id].cat === c);
+    h += '<div data-libgroup><h2>' + esc(c) + '</h2>';
+    if (c === TRAVEL_CAT) ['Lower', 'Upper', 'Cardio'].forEach(sb => {
+      h += '<div data-libgroup><h3 class="libsub">' + sb + '</h3>' + (SUB_NOTES[sb] ? '<div class="small muted">' + SUB_NOTES[sb] + '</div>' : '') + list.filter(id => EX[id].sub === sb).map(libCard).join('') + '</div>';
     });
+    else h += list.map(libCard).join('');
+    h += '</div>';
   });
   v.innerHTML = h + '<p class="footer-note">Illustrations are AI-generated guides — check against a trusted source or your physical therapist if unsure.</p><p class="powered"><a href="https://goatfish.dev/" target="_blank" rel="noopener"><img src="images/goatfish-logo.png" alt="" width="27" height="16">Powered by GoatFish</a></p>';
 }
 document.addEventListener('input', e => {
   if (e.target.id !== 'libq') return; const q = e.target.value.trim().toLowerCase();
   $$('[data-lib]').forEach(c => { c.hidden = q && c.dataset.lib.indexOf(q) < 0; });
-  $$('[data-libcat]').forEach(hd => { let n = hd.nextElementSibling, any = false; while (n && n.hasAttribute('data-lib')) { if (!n.hidden) any = true; n = n.nextElementSibling; } hd.hidden = !any; });
+  $$('[data-libgroup]').forEach(g => { g.hidden = !$$('[data-lib]', g).some(c => !c.hidden); });
 });
 
 /* ------------------------------------------------------------------ settings / backup */
@@ -939,7 +1113,7 @@ function exportJSON() {
 
 
 /* ------------------------------------------------------------------ social hooks (used by social.js) */
-const shortTitle = k => ((DAYS[k] || {}).title || '').split(' · ')[0].replace(/\s*✦/g, '').trim();
+const shortTitle = k => isTravel(k) ? dayName(k) : ((DAYS[k] || {}).title || '').split(' · ')[0].replace(/\s*✦/g, '').trim();
 function setsInSession(s) { return (s.entries || []).reduce((n, en) => n + (en.sets || []).filter(z => z.done).length, 0); }
 function socialStats() {
   const ws = weekStart(new Date()); const t0 = ws.getTime(), t1 = t0 + 7 * 864e5;
