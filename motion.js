@@ -1,0 +1,171 @@
+/* Gym Buddy — local motion pilot (hip-thrust, dead-bug, goblet-squat).
+   Pure helpers + a small DOM controller. Loaded before app.js; exposes window.GBMotion.
+   Also usable from Node (module.exports) so motion-test.js can exercise the pure parts. */
+(function (root) {
+'use strict';
+
+var PILOT = ['hip-thrust', 'dead-bug', 'goblet-squat'];
+var PAUSE_LABEL = 'Pause animation', PLAY_LABEL = 'Play animation';
+
+function hasVideo(id) { return PILOT.indexOf(id) >= 0; }
+function videoSrc(id) { return 'media-demos/' + id + '.mp4'; }
+function posterSrc(id) { return 'images/' + id + '.png'; }
+function escA(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+function reducedMotion() {
+  try { return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+}
+
+/* <video> markup. When reduced is true the movie is NOT referenced by src (so nothing is fetched or played):
+   the poster still shows and the toggle can opt in later (data-src is promoted to src on first user play). */
+function videoHTML(id, alt, cls, reduced) {
+  var attrs = reduced
+    ? 'data-src="' + videoSrc(id) + '" preload="none" muted loop playsinline'
+    : 'src="' + videoSrc(id) + '" autoplay muted loop playsinline preload="metadata"';
+  return '<video class="' + escA(cls || '') + '" ' + attrs + ' poster="' + posterSrc(id) + '" data-mv="' + escA(id) + '"' +
+    ' data-alt="' + escA(alt) + '" aria-label="' + escA(alt) + '" disablepictureinpicture></video>';
+}
+function toggleHTML(name, reduced) {
+  return '<button type="button" class="mv-toggle" data-mv-toggle aria-pressed="' + (reduced ? 'false' : 'true') + '" aria-label="' +
+    (reduced ? PLAY_LABEL : PAUSE_LABEL) + ' for ' + escA(name) + '" data-name="' + escA(name) + '">' + (reduced ? '▶' : '❚❚') + '</button>';
+}
+/* Card thumbnail: the zoom button stays a plain button; the toggle is its sibling (no nested buttons). */
+function thumbHTML(id, name, reduced) {
+  return '<span class="mvwrap"><button class="thumb" data-zoom="' + escA(id) + '" aria-label="Enlarge picture of ' + escA(name) + '">' +
+    videoHTML(id, name + ' form', '', reduced) + '</button>' + toggleHTML(name, reduced) + '</span>';
+}
+function libHTML(id, name, reduced) {
+  return '<span class="mvwrap lib">' + videoHTML(id, name + ' form', 'lib-img', reduced).replace('<video ', '<video data-zoom="' + escA(id) + '" ') + toggleHTML(name, reduced) + '</span>';
+}
+function zoomHTML(id, name, reduced) {
+  return '<span class="mvwrap zoomv">' + videoHTML(id, name, '', reduced) + toggleHTML(name, reduced) + '</span>';
+}
+
+/* ---- DOM controller (browser only) ---- */
+var doc = root.document, io = null, askedCache = {}, mql = null;
+
+function wrapOf(v) { return v.parentNode && v.parentNode.classList && v.parentNode.classList.contains('mvwrap') ? v.parentNode : (v.closest ? v.closest('.mvwrap') : null); }
+function toggleOf(v) { var w = wrapOf(v); return w ? w.querySelector('[data-mv-toggle]') : null; }
+
+function syncToggle(v) {
+  var b = toggleOf(v); if (!b) return;
+  var playing = !v.paused && !v.ended;
+  b.textContent = playing ? '❚❚' : '▶';
+  b.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  b.setAttribute('aria-label', (playing ? PAUSE_LABEL : PLAY_LABEL) + ' for ' + (b.getAttribute('data-name') || ''));
+}
+
+/* Replace a broken <video> with its still image and drop the toggle. */
+function fallbackToStill(v) {
+  if (!v.parentNode) return;
+  var img = doc.createElement('img');
+  img.src = v.getAttribute('poster') || posterSrc(v.getAttribute('data-mv'));
+  img.alt = v.getAttribute('data-alt') || '';
+  img.className = v.className;
+  var z = v.getAttribute('data-zoom'); if (z) img.setAttribute('data-zoom', z);
+  var b = toggleOf(v);
+  if (io) io.unobserve(v);
+  v.parentNode.replaceChild(img, v);
+  if (b && b.parentNode) b.parentNode.removeChild(b);
+}
+
+function ensureSrc(v) {
+  if (!v.getAttribute('src') && v.getAttribute('data-src')) { v.setAttribute('src', v.getAttribute('data-src')); v.preload = 'metadata'; try { v.load(); } catch (e) {} }
+}
+
+/* play() that tolerates rejected autoplay (stay paused, toggle shows ▶) and real failures (fall back to still). */
+function tryPlay(v) {
+  var p;
+  try { p = v.play(); } catch (e) { p = null; }
+  if (p && p.catch) p.catch(function (err) {
+    if (err && err.name === 'NotAllowedError') { syncToggle(v); return; }
+    if (err && err.name === 'AbortError') { syncToggle(v); return; } // interrupted by a pause/seek/reload; not a failure
+    fallbackToStill(v);
+  });
+}
+
+function bind(v) {
+  if (v.__gbBound) return; v.__gbBound = true;
+  v.muted = true; // the muted attribute set through innerHTML does not always set the property
+  v.addEventListener('error', function () { fallbackToStill(v); });
+  v.addEventListener('play', function () { syncToggle(v); });
+  v.addEventListener('pause', function () { syncToggle(v); });
+  v.addEventListener('playing', function () { syncToggle(v); cacheOnce(v.getAttribute('data-mv')); });
+  syncToggle(v);
+}
+
+/* First successful play: ask the service worker to store the FULL file so Range requests work offline. */
+function cacheOnce(id) {
+  if (!id || askedCache[id]) return;
+  try {
+    var c = root.navigator && root.navigator.connection; if (c && c.saveData) return;
+    if (!(root.navigator && root.navigator.serviceWorker)) return;
+    askedCache[id] = true;
+    root.navigator.serviceWorker.ready.then(function (reg) {
+      var sw = reg.active || (root.navigator.serviceWorker.controller); if (sw) sw.postMessage({ type: 'cache-media', url: videoSrc(id) });
+    }).catch(function () { askedCache[id] = false; });
+  } catch (e) { askedCache[id] = false; }
+}
+
+function onIntersect(entries) {
+  entries.forEach(function (en) {
+    var v = en.target; if (!v.isConnected) return;
+    if (en.isIntersecting) {
+      if (v.getAttribute('data-userpaused') === '1' || reducedMotion() || !v.getAttribute('src')) return;
+      tryPlay(v);
+    } else if (!v.paused) v.pause();
+  });
+}
+
+/* Call after any render that may contain pilot videos. */
+function scan(scope) {
+  scope = scope || doc; if (!scope.querySelectorAll) return;
+  var vids = Array.prototype.slice.call(scope.querySelectorAll('video[data-mv]'));
+  var red = reducedMotion();
+  vids.forEach(function (v) {
+    bind(v);
+    if (red && v.getAttribute('src') && !v.paused) { v.setAttribute('data-userpaused', '1'); v.pause(); }
+    if (!io && !red && v.getAttribute('src') && v.getAttribute('data-userpaused') !== '1') tryPlay(v); // no IntersectionObserver: just play
+  });
+  if (io) { // re-observe only what is in the document so replaced (detached) videos are not retained
+    io.disconnect();
+    Array.prototype.forEach.call(doc.querySelectorAll('video[data-mv]'), function (v) { io.observe(v); });
+  }
+}
+
+function onToggle(b) {
+  var w = b.closest('.mvwrap'), v = w && w.querySelector('video[data-mv]'); if (!v) return;
+  if (!v.paused && !v.ended) { v.setAttribute('data-userpaused', '1'); v.pause(); }
+  else { v.removeAttribute('data-userpaused'); ensureSrc(v); tryPlay(v); }
+}
+
+function onMotionPref() {
+  var vids = doc.querySelectorAll('video[data-mv]');
+  Array.prototype.forEach.call(vids, function (v) {
+    if (reducedMotion()) { v.setAttribute('data-userpaused', '1'); v.pause(); }
+    else if (v.getAttribute('data-userpaused') === '1' && v.getAttribute('src')) { /* stay paused until the user opts in */ }
+  });
+}
+
+function init() {
+  if (!doc || !doc.addEventListener) return;
+  if ('IntersectionObserver' in root) io = new root.IntersectionObserver(onIntersect, { threshold: 0.35 });
+  doc.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-mv-toggle]'); if (b) { e.preventDefault(); onToggle(b); } });
+  try { mql = root.matchMedia('(prefers-reduced-motion: reduce)'); (mql.addEventListener ? mql.addEventListener('change', onMotionPref) : mql.addListener && mql.addListener(onMotionPref)); } catch (e) {}
+  // tab hidden → pause everything; visible → onIntersect resumes via observer re-fire
+  doc.addEventListener('visibilitychange', function () {
+    var vids = doc.querySelectorAll('video[data-mv]');
+    Array.prototype.forEach.call(vids, function (v) {
+      if (doc.hidden) { if (!v.paused) v.pause(); }
+      else if (io && v.getAttribute('data-userpaused') !== '1' && !reducedMotion() && v.getAttribute('src')) { io.unobserve(v); io.observe(v); }
+    });
+  });
+}
+
+var api = { PILOT: PILOT, hasVideo: hasVideo, videoSrc: videoSrc, posterSrc: posterSrc, reducedMotion: reducedMotion,
+  videoHTML: videoHTML, toggleHTML: toggleHTML, thumbHTML: thumbHTML, libHTML: libHTML, zoomHTML: zoomHTML,
+  scan: scan, init: init, _syncToggle: syncToggle, _fallbackToStill: fallbackToStill };
+if (typeof module !== 'undefined' && module.exports) module.exports = api;
+root.GBMotion = api;
+if (doc && doc.readyState) init();
+})(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

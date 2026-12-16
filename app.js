@@ -4,6 +4,7 @@
 
 /* ------------------------------------------------------------------ data */
 const IMG = id => 'images/' + id + '.png';
+const MOTION = window.GBMotion || { hasVideo: () => false, scan() {}, reducedMotion: () => false };
 
 const EX = {
   'hip-flexor-stretch': { name: 'Half-kneeling hip flexor stretch', cat: 'Warm-up & cool-down',
@@ -248,8 +249,8 @@ function openDlg(html, bind) {
 }
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 function zoom(id) {
-  openDlg('<div class="zoom"><img src="' + IMG(id) + '" alt="' + esc(exName(id)) + '"><h3 style="margin:10px 0 6px">' + esc(exName(id)) + '</h3>' +
-    '<button class="btn block" data-close>Close</button></div>');
+  openDlg('<div class="zoom">' + (MOTION.hasVideo(id) ? MOTION.zoomHTML(id, exName(id), MOTION.reducedMotion()) : '<img src="' + IMG(id) + '" alt="' + esc(exName(id)) + '">') + '<h3 style="margin:10px 0 6px">' + esc(exName(id)) + '</h3>' +
+    '<button class="btn block" data-close>Close</button></div>', MOTION.scan);
 }
 
 /* ------------------------------------------------------------------ audio / timers */
@@ -392,6 +393,7 @@ function render() {
   else if (tab === 'library') renderLibrary(v);
   else renderSettings(v);
   renderBar();
+  MOTION.scan(v);
   emit('render', { tab });
   window.scrollTo(0, 0);
 }
@@ -409,7 +411,7 @@ function exerciseCard(it, uidKey, section, d) {
   CUR.items[key] = it;
   const tips = '<details class="tips"><summary>Form cues ✦</summary>' + (ex.caption ? '<div class="small muted" style="margin-top:4px"><i>' + esc(ex.caption) + '</i></div>' : '') + '<ul class="cues">' + ex.cues.map(c => '<li>' + esc(c) + '</li>').join('') + '</ul>' +
     '<div class="mistake">⚠ Common mistake: ' + esc(ex.mistake) + '</div></details>';
-  const thumb = '<button class="thumb" data-zoom="' + it.id + '" aria-label="Enlarge picture of ' + esc(name) + '"><img src="' + IMG(it.id) + '" alt="' + esc(name) + ' form" loading="lazy"></button>';
+  const thumb = MOTION.hasVideo(it.id) ? MOTION.thumbHTML(it.id, name, MOTION.reducedMotion()) : '<button class="thumb" data-zoom="' + it.id + '" aria-label="Enlarge picture of ' + esc(name) + '"><img src="' + IMG(it.id) + '" alt="' + esc(name) + ' form" loading="lazy"></button>';
   const hold = it.secs && section !== 'main' ? '<button class="btn small" data-hold="' + (it.secs) + '" data-label="' + esc(name) + '">⏱ ' + it.secs + 's</button>' : (it.hold ? '<button class="btn small" data-hold="' + it.hold + '" data-label="' + esc(name) + '">⏱ ' + it.hold + 's</button>' : '');
   const flare = it.flareSwap ? '<span class="badge warn">Flare swap</span> ' : '';
   const upBadge = it.weighted && readyToAdd(it.id) ? ' <span class="badge up">Ready to level up ↑</span>' : '';
@@ -768,7 +770,7 @@ function renderLibrary(v) {
     h += '<h2 data-libcat>' + esc(c) + '</h2>';
     Object.keys(EX).filter(id => EX[id].cat === c).forEach(id => {
       const e = EX[id];
-      h += '<div class="card" data-lib="' + esc((e.name + ' ' + c).toLowerCase()) + '"><img class="lib-img" data-zoom="' + id + '" src="' + IMG(id) + '" alt="' + esc(e.name) + ' form" loading="lazy">' +
+      h += '<div class="card" data-lib="' + esc((e.name + ' ' + c).toLowerCase()) + '">' + (MOTION.hasVideo(id) ? MOTION.libHTML(id, e.name, MOTION.reducedMotion()) : '<img class="lib-img" data-zoom="' + id + '" src="' + IMG(id) + '" alt="' + esc(e.name) + ' form" loading="lazy">') +
         '<h3>' + esc(e.name) + (e.flare ? ' <span class="badge warn">Skip on flare days</span>' : '') + '</h3>' + (e.caption ? '<div class="small muted"><i>' + esc(e.caption) + '</i></div>' : '') + '<ul class="cues">' + e.cues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mistake">⚠ Common mistake: ' + esc(e.mistake) + '</div></div>';
     });
   });
