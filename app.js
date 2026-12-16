@@ -167,7 +167,25 @@ const EX = {
     mistake: 'Rounding the low back to pull the knee higher.' },
   'squat-to-reach': { name: 'Squat-to-reach', cat: TRAVEL_CAT, sub: 'Cardio',
     cues: ['Comfortable half squat, chest up.', 'Stand and reach both arms overhead.', 'Ribs down at the top, glutes squeezed.'],
-    mistake: 'Squatting so deep that the low back tucks under, or arching on the reach.' }
+    mistake: 'Squatting so deep that the low back tucks under, or arching on the reach.' },
+  'fast-feet': { name: 'Fast feet (quick march)', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Athletic stance: soft knees, slight hinge at the hips, ribs down.', 'Quick little steps, feet barely leaving the floor. Pump your arms.', 'Stay on the balls of your feet and keep it quiet.'],
+    mistake: 'Stomping, or letting the low back arch as you speed up.' },
+  'reverse-lunge-knee-drive': { name: 'Reverse lunge to knee drive', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Step back softly into a lunge, torso tall, ribs down.', 'Push through the front foot and drive the back knee up to hip height.', 'Alternate legs. Shorten the lunge if your back or leg complains.'],
+    mistake: 'Leaning back on the knee drive, or letting the front knee cave in.' },
+  'speed-skater': { name: 'Speed skaters (no hop)', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Take a long, low step to the side and sweep the other leg behind.', 'Sit the hips back with a flat back and lifted chest.', 'Swing your arms across and keep one foot on the floor.'],
+    mistake: 'Rounding forward to get lower, or the front knee caving in.' },
+  'floor-mountain-climber': { name: 'Floor mountain climbers', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['High plank, shoulders over wrists, ribs down, glutes on.', 'Drive one knee in, set it back, switch at a controlled pace.', 'Only bring the knee as far as your back stays flat.'],
+    mistake: 'Hips bouncing up, or the low back rounding to pull the knee closer.' },
+  'squat-calf-raise': { name: 'Banded squat to calf raise', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Mini band above knees, feet hip-to-shoulder width.', 'Squat only as deep as your back stays flat, knees pressing out.', 'Stand and rise onto the balls of your feet, glutes squeezed, ribs down.'],
+    mistake: 'Knees caving in, or the tailbone tucking under at the bottom.' },
+  'shadow-box-squat': { name: 'Squat & shadow box', cat: TRAVEL_CAT, sub: 'Cardio',
+    cues: ['Hold a half squat, chest up, fists at your chin.', 'Punch straight out, fast and crisp, alternating arms.', 'Ribs down; let your core stop the twist from your low back.'],
+    mistake: 'Locking the elbow, or creeping up out of the squat.' }
 };
 const exName = id => (EX[id] && EX[id].name) || id;
 
@@ -256,14 +274,42 @@ const DAYS = {
     { id: 'plank-shoulder-tap', tag: '5a', sets: 2, rmin: 8, rmax: 8, per: '/side' },
     { id: 'dead-bug', tag: '5b', sets: 2, rmin: 8, rmax: 8, per: '/side' }
   ] }] },
-  TC: { name: 'Travel · Cardio', title: 'Low-impact intervals', blocks: [{ title: 'Intervals · 40s on, 20s off', circuit: true, items: [
+  TC: { name: 'Travel · Cardio', title: 'Low-impact intervals', get blocks() { return tcBlocks(); } }
+};
+
+/* Travel · Cardio intensity levels. 'steady' is the original session; 'strong' is the default. */
+const TC_HARD = [
+  { id: 'fast-feet' },
+  { id: 'reverse-lunge-knee-drive', hop: 'small hop on the standing leg as the knee drives up' },
+  { id: 'speed-skater', hop: 'hop softly from side to side' },
+  { id: 'floor-mountain-climber' },
+  { id: 'squat-calf-raise', hop: 'turn the raise into a small squat hop' },
+  { id: 'shadow-box-squat' }
+];
+const TC_LEVELS = {
+  steady: { label: 'Steady', work: 40, off: 20, rounds: [3, 4], def: 4, setting: 'tcRounds', items: [
     { id: 'march-high-knees' },
     { id: 'low-impact-skater' },
     { id: 'band-lateral-walk', name: 'Banded lateral shuffle' },
     { id: 'incline-mountain-climber' },
     { id: 'squat-to-reach' }
-  ].map(it => Object.assign(it, { sets: 4, checkOnly: true, dose: '40s on / 20s off' })) }] }
+  ] },
+  strong: { label: 'Strong', work: 45, off: 15, rounds: [3, 4], def: 4, setting: 'tcStrongRounds', items: TC_HARD.map(it => ({ id: it.id })) },
+  max: { label: 'Max', work: 45, off: 15, rounds: [4, 5], def: 5, setting: 'tcMaxRounds', items: TC_HARD,
+    finisher: { id: 'shadow-box-squat', name: 'Finisher: squat hold + punches', secs: 60 } }
 };
+const tcLevel = () => TC_LEVELS[S.settings.tcLevel] ? S.settings.tcLevel : 'strong';
+const tcCfg = () => TC_LEVELS[tcLevel()];
+const tcRoundsFor = c => c.rounds.indexOf(S.settings[c.setting]) >= 0 ? S.settings[c.setting] : c.def;
+const tcMinutes = (c, r) => Math.round((r * c.items.length * (c.work + c.off) + (c.finisher ? c.finisher.secs : 0)) / 60);
+function tcBlocks() {
+  const c = tcCfg(), dose = c.work + 's on / ' + c.off + 's off';
+  const out = [{ title: 'Intervals · ' + c.work + 's on, ' + c.off + 's off', circuit: true,
+    items: c.items.map(it => Object.assign({}, it, { sets: c.def, checkOnly: true, dose })) }];
+  if (c.finisher) out.push({ title: 'Finisher · ' + c.finisher.secs + 's', finisher: true,
+    items: [{ id: c.finisher.id, name: c.finisher.name, sets: 1, checkOnly: true, dose: c.finisher.secs + 's: hold the squat, punch nonstop' }] });
+  return out;
+}
 
 /* Travel workouts sit outside the A–E rotation but count like any other workout.
    'T' stays the code for Travel · Lower so older history still reads correctly. Codes must be ≤4 chars. */
@@ -280,7 +326,7 @@ const PRESETS = {
 
 /* flare-up substitutions */
 function flareBlocks(day, blocks) {
-  return blocks.map(b => {
+  return blocks.filter(b => !b.finisher).map(b => {
     if (b.circuit) return { title: 'Easy walk — 20 min (flare day: no intervals)', items: [
       { id: 'easy-walk', name: '20 min easy walk (outside, hallway or treadmill)', sets: 1, checkOnly: true, dose: '20 min easy', flareSwap: true }] };
     if (b.cardio) return { title: 'Easy walk — 15 min (flare day: no rower / intervals)', items: [
@@ -299,7 +345,7 @@ function flareBlocks(day, blocks) {
 
 /* ------------------------------------------------------------------ state */
 const KEY = 'gymbuddy.v1';
-const DEFAULTS = { unit: 'lb', daysPerWeek: 4, flare: false, restSecs: 60, autoRest: true, traveling: false, tcRounds: 4 };
+const DEFAULTS = { unit: 'lb', daysPerWeek: 4, flare: false, restSecs: 60, autoRest: true, traveling: false, tcRounds: 4, tcLevel: 'strong', tcStrongRounds: 4, tcMaxRounds: 5 };
 function normalize(d) {
   d = d || {};
   return { settings: Object.assign({}, DEFAULTS, d.settings || {}), sessions: Array.isArray(d.sessions) ? d.sessions : [], draft: d.draft || null };
@@ -456,13 +502,16 @@ function renderIT() {
 }
 
 /* travel cardio circuit: auto-advances move by move, ticking each finished round */
-const TC_WORK = 40, TC_OFF = 20, TC_READY = 8;
+const TC_READY = 8;
 const TCI = { phase: 'idle', step: 0, end: 0, remain: 0, running: false, iv: null };
-const tcMoves = () => DAYS.TC.blocks[0].items;
-const tcRounds = () => S.settings.tcRounds === 3 ? 3 : 4;
-const tcTotal = () => tcRounds() * tcMoves().length;
-const tcKey = step => { const n = tcMoves().length, i = step % n; return 'm0.' + i + ':' + tcMoves()[i].id + '#' + Math.floor(step / n); };
-const tcName = step => { const it = tcMoves()[step % tcMoves().length]; return it.name || exName(it.id); };
+const tcMoves = () => tcCfg().items;
+const tcRounds = () => tcRoundsFor(tcCfg());
+const tcCircuit = () => tcRounds() * tcMoves().length; /* steps before the finisher */
+const tcTotal = () => tcCircuit() + (tcCfg().finisher ? 1 : 0);
+const tcItem = step => step >= tcCircuit() ? tcCfg().finisher : tcMoves()[step % tcMoves().length];
+const tcWork = step => step >= tcCircuit() ? tcCfg().finisher.secs : tcCfg().work;
+const tcKey = step => { if (step >= tcCircuit()) return 'm1.0:' + tcCfg().finisher.id; const n = tcMoves().length, i = step % n; return 'm0.' + i + ':' + tcMoves()[i].id + '#' + Math.floor(step / n); };
+const tcName = step => { const it = tcItem(step); return it.name || exName(it.id); };
 function tcReset() { clearInterval(TCI.iv); Object.assign(TCI, { iv: null, running: false, phase: 'idle', step: 0, remain: 0 }); renderTC(); }
 function tcSet(phase, secs, from) { TCI.phase = phase; TCI.end = (from || Date.now()) + secs * 1000; TCI.remain = secs; }
 function tcRun() { TCI.running = true; TCI.end = Date.now() + TCI.remain * 1000; clearInterval(TCI.iv); TCI.iv = setInterval(tcTick, 200); }
@@ -479,7 +528,7 @@ function tcPause() { if (!TCI.running) return; TCI.remain = Math.max(0, (TCI.end
 function tcSkip() {
   if (TCI.phase === 'idle' || TCI.phase === 'done') return;
   if (TCI.step >= tcTotal() - 1) { TCI.phase = 'done'; TCI.running = false; clearInterval(TCI.iv); }
-  else { if (TCI.phase !== 'ready') TCI.step++; tcSet(TCI.phase === 'ready' ? 'work' : 'ready', TCI.phase === 'ready' ? TC_WORK : 5); }
+  else { if (TCI.phase !== 'ready') TCI.step++; tcSet(TCI.phase === 'ready' ? 'work' : 'ready', TCI.phase === 'ready' ? tcWork(TCI.step) : 5); }
   renderTC();
 }
 function tcMark(step) {
@@ -492,12 +541,12 @@ function tcTick() {
   if (!S.draft || S.draft.day !== 'TC') return tcReset();
   let cue = null;
   while (TCI.running && TCI.end <= Date.now()) {
-    if (TCI.phase === 'ready') { tcSet('work', TC_WORK, TCI.end); cue = [2, 880]; }
+    if (TCI.phase === 'ready') { tcSet('work', tcWork(TCI.step), TCI.end); cue = [2, 880]; }
     else if (TCI.phase === 'work') {
       tcMark(TCI.step);
       if (TCI.step >= tcTotal() - 1) { TCI.phase = 'done'; TCI.running = false; clearInterval(TCI.iv); cue = [3, 660]; }
-      else { tcSet('off', TC_OFF, TCI.end); cue = [1, 520]; }
-    } else { TCI.step++; tcSet('work', TC_WORK, TCI.end); cue = [2, 880]; }
+      else { tcSet('off', tcCfg().off, TCI.end); cue = [1, 520]; }
+    } else { TCI.step++; tcSet('work', tcWork(TCI.step), TCI.end); cue = [2, 880]; }
   }
   if (cue) beep(cue[0], cue[1]);
   if (TCI.running) TCI.remain = (TCI.end - Date.now()) / 1000;
@@ -507,22 +556,26 @@ function renderTC() {
   const box = $('#tc'); if (!box) return;
   const ph = TCI.phase, n = tcMoves().length;
   const show = ph === 'off' ? TCI.step + 1 : (ph === 'done' ? tcTotal() - 1 : TCI.step);
-  const it = tcMoves()[show % n];
+  const it = tcItem(show), fin = show >= tcCircuit();
   $('#tc-panel').className = 'interval tc ' + (ph === 'work' ? 'work' : ph === 'off' ? 'rest' : ph === 'ready' ? 'ready' : '');
   $('#tc-ph').textContent = { idle: 'READY WHEN YOU ARE', ready: 'GET READY', work: 'GO', off: 'BREATHE · NEXT UP', done: 'DONE — NICE WORK ✦' }[ph];
   $('#tc-move').textContent = ph === 'done' ? 'Cool-down time' : tcName(show);
-  $('#tc-t').textContent = mmss(ph === 'idle' ? TC_WORK : (ph === 'done' ? 0 : TCI.remain));
+  $('#tc-t').textContent = mmss(ph === 'idle' ? tcWork(0) : (ph === 'done' ? 0 : TCI.remain));
   const img = $('#tc-img'); if (img.getAttribute('src') !== IMG(it.id)) { img.src = IMG(it.id); img.alt = tcName(show) + ' form'; }
-  $('#tc-round').textContent = 'Round ' + (Math.floor(show / n) + 1) + ' / ' + tcRounds() + ' · move ' + (show % n + 1) + ' / ' + n +
+  const hop = $('#tc-hop'); hop.hidden = !it.hop || ph === 'done'; hop.textContent = it.hop ? 'Optional hop (no flare, no one below you): ' + it.hop + '.' : '';
+  $('#tc-round').textContent = (fin ? 'Finisher · ' + tcCfg().finisher.secs + ' seconds' : 'Round ' + (Math.floor(show / n) + 1) + ' / ' + tcRounds() + ' · move ' + (show % n + 1) + ' / ' + n) +
     (ph === 'work' && TCI.step < tcTotal() - 1 ? ' · next: ' + tcName(TCI.step + 1) : '');
   const go = $('#tc-go'); go.textContent = TCI.running ? '⏸ Pause' : (ph === 'idle' || ph === 'done' ? '▶ Start intervals' : '▶ Resume'); go.dataset.tc = TCI.running ? 'pause' : 'start';
   $('#tc-skip').disabled = ph === 'idle' || ph === 'done';
 }
 function circuitBlock(d) {
-  const r = tcRounds();
-  return '<div class="card" id="tc"><div id="tc-panel" class="interval tc"><div class="ph" id="tc-ph"></div><div class="move" id="tc-move"></div><img id="tc-img" alt=""><div class="t" id="tc-t" role="timer">00:40</div><div class="small muted" id="tc-round"></div></div>' +
+  const r = tcRounds(), lv = tcLevel(), c = tcCfg();
+  const picker = '<div class="seg tclevel" role="group" aria-label="Intensity">' + Object.keys(TC_LEVELS).map(k => '<button type="button" data-tclevel="' + k + '" class="' + (k === lv ? 'sel' : '') + '" aria-pressed="' + (k === lv) + '">' + TC_LEVELS[k].label + '<small>' + tcMinutes(TC_LEVELS[k], tcRoundsFor(TC_LEVELS[k])) + ' min</small></button>').join('') + '</div>' +
+    '<div class="small muted" style="margin:6px 0">Feel a zing down your leg? Drop to Steady.</div>' +
+    (lv === 'max' ? '<div class="small muted" style="margin-bottom:6px">Hops are optional: only if no flare and no one below you.</div>' : '');
+  return '<div class="card" id="tc">' + picker + '<div id="tc-panel" class="interval tc"><div class="ph" id="tc-ph"></div><div class="move" id="tc-move"></div><img id="tc-img" alt=""><div class="t" id="tc-t" role="timer">00:' + c.work + '</div><div class="small muted" id="tc-round"></div><div class="small" id="tc-hop" hidden></div></div>' +
     '<div class="row wrap" style="margin-top:10px"><button id="tc-go" class="btn primary grow" data-tc="start">▶ Start intervals</button><button id="tc-skip" class="btn" data-tc="skip">Skip ›</button><button class="btn" data-tc="reset">Reset</button></div>' +
-    '<div class="seg" style="margin-top:10px">' + [3, 4].map(k => '<button type="button" data-tcrounds="' + k + '" class="' + (k === r ? 'sel' : '') + '" aria-pressed="' + (k === r) + '">' + k + ' rounds · ' + (k * tcMoves().length) + ' min</button>').join('') + '</div>' +
+    '<div class="seg" style="margin-top:10px">' + c.rounds.map(k => '<button type="button" data-tcrounds="' + k + '" class="' + (k === r ? 'sel' : '') + '" aria-pressed="' + (k === r) + '">' + k + ' rounds · ' + tcMinutes(c, k) + ' min</button>').join('') + '</div>' +
     '<div class="banner info" style="margin-bottom:4px">Hotel gym? 20 min incline walk or bike intervals instead.</div>' +
     '<label class="checkrow"><input type="checkbox" data-chk="hotelgym"' + (d.checks.hotelgym ? ' checked' : '') + '> I did the hotel gym option</label></div>';
 }
@@ -640,7 +693,7 @@ function exerciseCard(it, uidKey, section, d) {
     const single = !cnt ? '<input type="checkbox" class="cnt" data-chk="' + key + '"' + (d.checks[key] ? ' checked' : '') + ' aria-label="Done: ' + esc(name) + '">' : '';
     return '<div class="card ex compact' + (!cnt && d.checks[key] ? ' done' : '') + '" data-card="' + key + '">' + thumb +
       '<div class="body"><div class="row"><div class="grow"><h3>' + (it.tag ? '<span class="tag">' + it.tag + '</span>' : '') + esc(name) + '</h3>' +
-      '<div class="dose">' + esc(doseText(it)) + '</div></div>' + single + '</div>' + flare + (hold ? '<div style="margin-top:6px">' + hold + '</div>' : '') + (boxes || '') + tips + '</div></div>';
+      '<div class="dose">' + esc(doseText(it)) + '</div></div>' + single + '</div>' + (it.hop ? '<div class="small muted">Optional hop, only if no flare and no one below you: ' + esc(it.hop) + '.</div>' : '') + flare + (hold ? '<div style="margin-top:6px">' + hold + '</div>' : '') + (boxes || '') + tips + '</div></div>';
   }
 
   /* strength card with set inputs */
@@ -711,7 +764,7 @@ function renderWorkout(v) {
   const flareHint = { T: 'Swaps donkey kicks &amp; monster walk for gentler moves', TU: 'Swaps plank taps for bird dogs', TC: 'Swaps the intervals for an easy walk' }[viewDay] || 'Swaps RDL, rower &amp; split squat for gentler moves';
   const flareNote = { T: 'Skipping donkey kicks &amp; monster walk. Bridges and bird dogs step in — be kind to your body.', TU: 'Bird dogs replace plank taps. Keep the band light and every rep easy.', TC: 'No intervals today. A gentle walk is plenty — be kind to your body.' }[viewDay] ||
     'Skipping RDL, rower &amp; Bulgarian split squat. Today is gentle walking, bridges, bird dogs, dead bugs and nerve glides — be kind to your body.';
-  const tripNote = { T: 'skip donkey kicks if your back or leg flares — swap in extra glute bridges.', TU: 'keep ribs down on every press. If your back starts arching, drop a band level.', TC: 'no jumping, no deep bending. If your leg grumbles, turn on Flare-up day for an easy walk.' }[viewDay];
+  const tripNote = { T: 'skip donkey kicks if your back or leg flares — swap in extra glute bridges.', TU: 'keep ribs down on every press. If your back starts arching, drop a band level.', TC: (tcLevel() === 'max' ? 'hops are optional, no deep bending.' : 'no jumping, no deep bending.') + ' If your leg grumbles, turn on Flare-up day for an easy walk.' }[viewDay];
   let html = '<div id="social-live"></div><div class="chips' + (trip ? ' paused' : '') + '" role="tablist" aria-label="Pick workout day">' + strip + '</div>' + travelPick + tripCard +
     '<div class="sec-title"><h2 style="margin:4px 0">' + esc((travel ? dayName(viewDay) : 'Day ' + viewDay) + ' · ' + day.title) + '</h2></div>' +
     '<div class="card"><div class="switch"><label for="flare"><b>Flare-up day</b><div class="small muted">' + flareHint + '</div></label>' +
@@ -771,8 +824,10 @@ document.addEventListener('click', e => {
   }
   const tc = t.closest('[data-tc]');
   if (tc) { const a = tc.dataset.tc; if (a === 'start') tcStart(); else if (a === 'pause') tcPause(); else if (a === 'skip') tcSkip(); else tcReset(); return; }
+  const tl = t.closest('[data-tclevel]');
+  if (tl) { if (tl.dataset.tclevel !== tcLevel()) { S.settings.tcLevel = tl.dataset.tclevel; tcReset(); save(); render(); const box = $('#tc'); if (box) box.scrollIntoView({ block: 'start' }); } return; }
   const tr = t.closest('[data-tcrounds]');
-  if (tr) { if (+tr.dataset.tcrounds !== tcRounds()) { S.settings.tcRounds = +tr.dataset.tcrounds; tcReset(); save(); render(); const box = $('#tc'); if (box) box.scrollIntoView({ block: 'start' }); } return; }
+  if (tr) { if (+tr.dataset.tcrounds !== tcRounds()) { S.settings[tcCfg().setting] = +tr.dataset.tcrounds; tcReset(); save(); render(); const box = $('#tc'); if (box) box.scrollIntoView({ block: 'start' }); } return; }
   const bd = t.closest('[data-band]');
   if (bd && S.draft) {
     const k = bd.dataset.key; S.draft.band = S.draft.band || {};
@@ -853,6 +908,7 @@ function finishDialog() {
         pain: getPain(), notes: $('#f-notes', root).value.trim(), entries };
       if (S.settings.traveling) sess.trip = true; // logged on a trip: does not advance A–E
       if (d.day === 'TC' && d.checks.hotelgym) sess.hotelGym = true;
+      if (d.day === 'TC' && !S.settings.flare) sess.intensity = tcLevel();
       if (d.day === 'D' && d.checks.cardio && !S.settings.flare) sess.cardio = { type: d.cardio || IT.preset, work: IT.work, rest: IT.rest, rounds: IT.rounds };
       sess.warmDone = $$('[data-sec="warm"] input.cnt:checked').length; sess.coolDone = $$('[data-sec="cool"] input.cnt:checked').length;
       S.sessions.push(sess); S.draft = null; viewDay = null; save(); dlg.close(); itReset(); tcReset(); stopCountdown();
@@ -878,6 +934,14 @@ function buildEntries() {
     if (it.banded) { en.banded = true; en.band = (d.band || {})[key] || null; }
     out.push(en);
   }));
+  if (d.day === 'TC') Object.keys(d.checks).forEach(k => {
+    const m = /^m(\d)\.\d:([a-z-]+)(#\d)?$/.exec(k); if (!m || !d.checks[k]) return;
+    const base = k.split('#')[0];
+    if ((CUR.blocks || []).some((b, bi) => b.items.some((it, i) => 'm' + bi + '.' + i + ':' + it.id === base))) return;
+    const en = out.find(e => e.ex === m[2] && e.checkOnly);
+    if (en) { en.sets.push({ done: true }); en.planSets = Math.max(en.planSets, en.sets.length); }
+    else out.push({ ex: m[2], planSets: 1, checkOnly: true, sets: [{ done: true }] });
+  });
   return out;
 }
 
@@ -962,7 +1026,7 @@ function renderProgress(v) {
       const parts = en.sets.map(z => (en.weighted && z.w ? toDisp(z.w) + '×' : '') + (z.r == null ? '–' : z.r) + (z.done ? '' : '?'));
       return '<li>' + nm + ': ' + parts.join(', ') + (en.weighted ? ' <span class="muted">' + unit() + '</span>' : '') + (en.band ? ' <span class="muted">· ' + esc(en.band) + ' band</span>' : '') + '</li>';
     }).join('');
-    h += '<div class="card hist"><div class="top"><div><b>' + fmtDate(s.date) + '</b> · ' + esc(dayName(s.day)) + (s.flare ? ' <span class="badge warn">flare</span>' : '') + '<div class="small muted">' + esc((DAYS[s.day] || {}).title || '') + ' · ' + Math.round((s.durationSec || 0) / 60) + ' min</div></div>' + pc + '</div>' +
+    h += '<div class="card hist"><div class="top"><div><b>' + fmtDate(s.date) + '</b> · ' + esc(dayName(s.day)) + (s.flare ? ' <span class="badge warn">flare</span>' : '') + '<div class="small muted">' + esc((DAYS[s.day] || {}).title || '') + (TC_LEVELS[s.intensity] ? ' · ' + TC_LEVELS[s.intensity].label : '') + ' · ' + Math.round((s.durationSec || 0) / 60) + ' min</div></div>' + pc + '</div>' +
       (s.notes ? '<div class="small" style="margin-top:6px">“' + esc(s.notes) + '”</div>' : '') +
       '<details class="tips"><summary>Details</summary><ul class="cues">' + (s.hotelGym ? '<li>Hotel gym cardio ✓</li>' : '') + (lines || (s.hotelGym ? '' : '<li class="muted">No sets recorded</li>')) + '</ul></details>' +
       '<div class="row"><button class="btn small grow" data-edit="' + s.id + '">Edit</button><button class="btn small danger grow" data-del="' + s.id + '">Delete</button></div></div>';
@@ -1036,7 +1100,7 @@ function libCard(id) {
   return '<div class="card" data-lib="' + esc((e.name + ' ' + e.cat + ' ' + (e.sub || '')).toLowerCase()) + '">' + (MOTION.hasVideo(id) ? MOTION.libHTML(id, e.name, MOTION.reducedMotion()) : '<img class="lib-img" data-zoom="' + id + '" src="' + IMG(id) + '" alt="' + esc(e.name) + ' form" loading="lazy">') +
     '<h3>' + esc(e.name) + (e.flare ? ' <span class="badge warn">Skip on flare days</span>' : '') + '</h3>' + (e.caption ? '<div class="small muted"><i>' + esc(e.caption) + '</i></div>' : '') + '<ul class="cues">' + e.cues.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="mistake">⚠ Common mistake: ' + esc(e.mistake) + '</div></div>';
 }
-const SUB_NOTES = { Upper: 'Travel · Upper also uses Dead bug.', Cardio: 'The circuit also uses a quicker Band lateral walk (the banded lateral shuffle).' };
+const SUB_NOTES = { Upper: 'Travel · Upper also uses Dead bug.', Cardio: 'Steady also uses a quicker Band lateral walk (the banded lateral shuffle).' };
 function renderLibrary(v) {
   const ids = Object.keys(EX);
   const cats = []; ids.forEach(id => { const c = EX[id].cat; if (cats.indexOf(c) < 0) cats.push(c); });

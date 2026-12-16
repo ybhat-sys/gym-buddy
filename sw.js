@@ -3,7 +3,7 @@
    Motion pilot videos (media-demos/*.mp4) are NOT precached: on first play the page posts
    {type:'cache-media', url} and the full file is stored in MEDIA_CACHE. Cached videos are served
    with proper 206 Range responses so they play offline. MEDIA_CACHE survives version cleanup. */
-const VERSION = 'gym-buddy-v32';
+const VERSION = 'gym-buddy-v33';
 const MEDIA_CACHE = 'gym-buddy-media-v5';
 const MEDIA_RE = /\/media-demos\/[a-z0-9-]+\.mp4$/;
 const FILES = ['./', 'index.html', 'motion.js', 'meals-data.js', 'meals.js', 'app.js', 'social.js', 'firebase-config.js', 'styles.css', 'manifest.json', 'fonts/oswald.woff2',
@@ -60,7 +60,13 @@ const FILES = ['./', 'index.html', 'motion.js', 'meals-data.js', 'meals.js', 'ap
   'images/march-high-knees.png',
   'images/low-impact-skater.png',
   'images/incline-mountain-climber.png',
-  'images/squat-to-reach.png'];
+  'images/squat-to-reach.png',
+  'images/fast-feet.png',
+  'images/reverse-lunge-knee-drive.png',
+  'images/speed-skater.png',
+  'images/floor-mountain-climber.png',
+  'images/squat-calf-raise.png',
+  'images/shadow-box-squat.png'];
 
 /* Parse a single-range "Range" header against a known size. Returns {start,end} (inclusive),
    null when there is no usable range header (serve whole file) or 'invalid' for 416. */

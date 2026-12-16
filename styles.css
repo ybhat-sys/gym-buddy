@@ -68,6 +68,9 @@ button,.btn{font:inherit}
 .tripcard.on{background:var(--mint);box-shadow:var(--shadow)}
 #tc{scroll-margin-top:84px}
 .interval.tc{margin-top:0}
+.seg.tclevel{display:flex;width:100%}
+.seg.tclevel button{flex:1;min-width:0;padding:6px 4px;line-height:1.2}
+.seg.tclevel small{display:block;font-weight:500}
 .interval.tc .move{font:600 22px/1.2 var(--display);letter-spacing:.03em;margin-top:4px;min-height:27px}
 .interval.tc img{display:block;width:150px;height:150px;object-fit:contain;margin:8px auto 0;background:#fff;border:1px solid var(--ink);border-radius:12px}
 .interval.tc .t{font-size:96px}
