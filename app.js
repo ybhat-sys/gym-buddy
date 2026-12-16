@@ -1150,9 +1150,9 @@ function midWorkout() {
   const d = S.draft; /* a draft left unfinished for 6+ hours is not a workout in progress */
   return hasActivity(d) && !(d.startTs && Date.now() - d.startTs > 6 * 36e5);
 }
-/* once per device; if busy (workout, another dialog, invite link) it waits for a later open */
+/* every open; if busy (workout, another dialog, invite link) it waits for a later open */
 function maybeShowStory() {
-  try { if (localStorage.getItem(STORY_KEY)) return; } catch (e) { return; }
+  /* shown on every app open (owner's choice); still skipped mid-workout or on an invite link */
   if (midWorkout() || dlg.open) return;
   openStory();
 }
