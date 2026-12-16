@@ -261,6 +261,14 @@ input[type=range]{width:100%;accent-color:var(--lav-deep);height:36px}
 .mrec{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;color:var(--ink)}
 .mrec>.grow>b,.mrec>.grow>span{display:block;margin-bottom:3px}
 .mbadges .badge{margin:2px 2px 0 0}
+.mdiets{display:flex;gap:6px;margin:0 0 4px}
+.mdiets button{flex:1 1 auto;min-width:0;min-height:40px;padding:0 6px;border:1px solid var(--ink);border-radius:99px;background:var(--card);color:var(--ink);font-weight:600;font-size:13px;white-space:nowrap}
+.mdiets button.sel{border-width:2px;background:var(--mint);box-shadow:var(--shadow)}
+.mlegend{margin:4px 2px}
+.mlabels,.mrec>.grow>.mlabels{display:flex;flex-wrap:wrap;gap:4px}
+.mlabel{font-size:11px;font-weight:700;line-height:1.5;border:1px solid var(--ink);border-radius:99px;padding:0 7px;white-space:nowrap}
+.mlabel.w30{background:var(--mint)} .mlabel.vegan{background:var(--lav)} .mlabel.df{background:var(--blue)} .mlabel.gf{background:var(--butter)} .mlabel.not{background:var(--peach)}
+#dlg .mlabels{margin:0 0 8px}
 .micon{flex:0 0 auto;width:54px;height:54px;border-radius:14px;border:1px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:28px}
 .micon.peach{background:var(--peach)} .micon.mint{background:var(--mint)} .micon.blue{background:var(--blue)} .micon.butter{background:var(--butter)} .micon.lav{background:var(--lav)}
 .mtag{display:inline-block;font-size:12px;border:1px solid var(--soft-line);background:var(--bg);border-radius:6px;padding:0 6px;margin:0 4px 3px 0}

@@ -65,6 +65,8 @@
 
   /* ------------------------------------------------------------ view state */
   let root = null, sub = 'today', planSub = 'week', viewDate = null, weekSel = null, filter = 'all';
+  const DIETS = [['w30', 'Whole30'], ['vegan', 'Vegan'], ['df', 'Dairy-Free'], ['gf', 'Gluten-Free']];
+  const diet = new Set();
   const curDate = () => viewDate || today();
   /* On the weekend you are prepping for the week ahead. */
   const weekKey = () => { const w = weekSel || ([0, 6].indexOf(new Date().getDay()) >= 0 ? 'next' : 'this'); return addDays(monday(today()), w === 'next' ? 7 : 0); };
@@ -72,6 +74,7 @@
   const seg = (attr, opts, val, cls) => '<div class="seg mseg ' + (cls || '') + '">' + opts.map(o => '<button type="button" data-m="' + attr + '" data-v="' + o[0] + '" class="' + (val === o[0] ? 'sel' : '') + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>').join('') + '</div>';
   const tags = r => [r.p ? 'Protein ' + qty(r.p) : '', r.v ? 'Veg ' + qty(r.v) : '', r.g ? 'Grain ' + qty(r.g) + ' cup' : '', r.f ? 'Fat ' + qty(r.f) : ''].filter(Boolean).map(x => '<span class="mtag">' + x + '</span>').join('');
   const mins = r => r.tlabel || r.time + ' min' + (r.act < r.time ? ' (' + r.act + ' hands-on)' : '');
+  const labels = r => '<span class="mlabels">' + (r.w30 ? '' : '<span class="mlabel not">Not Whole30</span>') + DIETS.filter(x => r[x[0]]).map(x => '<span class="mlabel ' + x[0] + '">' + x[1] + '</span>').join('') + '</span>';
   const easyTag = r => r.easy ? '<span class="badge">Easy</span> ' : '';
   const icon = r => '<span class="micon ' + r.tint + '" aria-hidden="true">' + r.icon + '</span>';
 
@@ -171,7 +174,7 @@
      because the later portions go in the freezer. Easy ones, plus at most one Indian-inspired. */
   function fillWeek(wk) {
     const mix = a => a.map(x => [Math.random(), x]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-    const mains = DATA.RECIPES.filter(r => r.box && r.p >= 1 && r.kind !== 'bf' && r.freeze && !r.soon);
+    const mains = DATA.RECIPES.filter(r => (!diet.has('w30') || r.w30) && r.box && r.p >= 1 && r.kind !== 'bf' && r.freeze && !r.soon);
     const indian = M.indian ? mix(mains.filter(r => r.kind === 'in')).slice(0, 1) : [];
     const picks = mix(mains.filter(r => r.easy && r.kind !== 'in')).slice(0, 4 - indian.length).concat(indian);
     const [a, b, c, d] = picks, plan = {};
@@ -183,7 +186,7 @@
     const opts = sel => '<option value="">—</option>' + [['Easy', r => r.easy], ['Indian-inspired', r => !r.easy && r.kind === 'in'], ['More', r => !r.easy && r.kind !== 'in']].map(g => '<optgroup label="' + g[0] + '">' + DATA.RECIPES.filter(g[1]).map(r => '<option value="' + r.id + '"' + (r.id === sel ? ' selected' : '') + '>' + r.icon + ' ' + esc(r.name) + '</option>').join('') + '</optgroup>').join('');
     let h = '<div class="row wrap" style="margin:8px 0"><button type="button" class="btn primary grow" data-m="fill">✦ Fill my week</button><button type="button" class="btn" data-m="clearweek">Clear</button></div>' +
       '<div class="switch"><label for="m-indian">Include Indian dishes</label><input type="checkbox" id="m-indian" data-mopt="indian"' + (M.indian ? ' checked' : '') + '></div>' +
-      '<p class="small muted" style="margin-top:0">Fill my week picks ' + (M.indian ? '3 easy recipes and 1 Indian-inspired' : '4 easy recipes') + ' that freeze well. Each makes 4 portions. Tap again for a different mix.</p>';
+      '<p class="small muted" style="margin-top:0">Fill my week picks ' + (M.indian ? '3 easy recipes and 1 Indian-inspired' : '4 easy recipes') + ' that freeze well. Each makes 4 portions. Tap again for a different mix.' + (diet.has('w30') ? ' <b>Whole30 only</b>, from your Recipes filter.' : '') + '</p>';
     WEEKDAYS.forEach((w, i) => {
       h += '<div class="card mday"><h3>' + w[1] + '<span class="small muted">' + fmt(addDays(wk, i), { month: 'short', day: 'numeric' }) + '</span></h3><div class="grow">' + ['lunch', 'dinner'].map(s => '<label><span>' + (s === 'lunch' ? 'Lunch' : 'Dinner') + '</span><select data-mslot="' + w[0] + '-' + s + '">' + opts(p[w[0] + '-' + s]) + '</select></label>').join('') + '</div></div>';
     });
@@ -236,20 +239,23 @@
 
   /* ------------------------------------------------------------ recipes */
   function recipeCard(r, extra) {
-    return '<button type="button" class="card mrec" data-m="recipe" data-v="' + r.id + '">' + icon(r) + '<span class="grow"><b>' + esc(r.name) + '</b><span class="small muted">' + mins(r) + (extra ? ' · ' + extra : '') + '</span><span>' + tags(r) + '</span>' +
+    return '<button type="button" class="card mrec" data-m="recipe" data-v="' + r.id + '">' + icon(r) + '<span class="grow"><b>' + esc(r.name) + '</b><span class="small muted">' + mins(r) + (extra ? ' · ' + extra : '') + '</span><span>' + tags(r) + '</span>' + labels(r) +
       '<span class="mbadges">' + easyTag(r) + (r.box ? '<span class="badge up">🍱 Lunchbox' + (r.heat === 'none' || r.id === 'tikkasalad' ? ' · good cold' : ' · reheats well') + '</span>' : '') + '</span></span></button>';
   }
   function recipesView() {
     const F = { all: () => true, easy: r => r.easy, in: r => r.kind === 'in' };
-    const list = DATA.RECIPES.filter(F[filter]).sort((a, b) => b.easy - a.easy || (a.easy ? a.ing.length - b.ing.length : 0));
+    const list = DATA.RECIPES.filter(r => F[filter](r) && [...diet].every(d => r[d])).sort((a, b) => b.easy - a.easy || (a.easy ? a.ing.length - b.ing.length : 0));
     return '<details class="card tips mswap"><summary>🔁 Swap cheat-sheet</summary>' + DATA.SWAPS.map(s => '<div class="mswaprow"><span>' + s[0] + '</span><span><b>' + s[1] + '</b> → ' + s[2] + '</span></div>').join('') + '</details>' +
       seg('filter', [['all', 'All'], ['easy', 'Easy'], ['in', 'Indian-inspired']], filter, 'soft') +
-      (filter === 'easy' ? '<p class="small muted">25 min hands-on or less, up to 8 ingredients (plus salt, pepper, oil), 6 steps at most.</p>' : '') + list.map(r => recipeCard(r)).join('') +
-      '<p class="footer-note">Check labels on cans, yogurt and spice mixes for added sugar.</p>';
+      '<div class="mdiets" role="group" aria-label="Diet filters">' + DIETS.map(x => '<button type="button" data-m="diet" data-v="' + x[0] + '" class="' + (diet.has(x[0]) ? 'sel' : '') + '" aria-pressed="' + diet.has(x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+      '<p class="small muted mlegend">Dairy-free when cooked with oil instead of ghee. Same goes for vegan.</p>' +
+      (filter === 'easy' ? '<p class="small muted">25 min hands-on or less, up to 8 ingredients (plus salt, pepper, oil), 6 steps at most.</p>' : '') + (list.length ? list.map(r => recipeCard(r)).join('') : '<div class="card"><p style="margin:0">Nothing matches that mix yet. Try one chip fewer.</p></div>') +
+      '<p class="footer-note">Labels go by the ingredient list. Check cans, broth, sauces and spice mixes for sugar, wheat, dairy or additives.</p>';
   }
   function recipeDialog(r) {
     const h = new Date().getHours(), slot = r.kind === 'bf' || h < 11 ? 'breakfast' : h < 16 ? 'lunch' : 'dinner';
-    G().openDlg('<div class="row" tabindex="-1" autofocus>' + icon(r) + '<h3 class="grow">' + esc(r.name) + '</h3></div><p class="small muted">' + easyTag(r) + mins(r) + ' · makes 4 portions' + (r.freeze ? ' · freezes well' : '') + (r.soon ? ' · best within 2 days' : '') + '</p><div>' + tags(r) + '<div class="small muted">per portion</div></div>' +
+    G().openDlg('<div class="row" tabindex="-1" autofocus>' + icon(r) + '<h3 class="grow">' + esc(r.name) + '</h3></div><p class="small muted">' + easyTag(r) + mins(r) + ' · makes 4 portions' + (r.freeze ? ' · freezes well' : '') + (r.soon ? ' · best within 2 days' : '') + '</p>' + labels(r) + '<div>' + tags(r) + '<div class="small muted">per portion</div></div>' +
+      (r.ing.some(i => i[2] === 'Ghee or oil') ? '<p class="small muted mlegend">Dairy-free' + (r.vegan ? ' and vegan' : '') + ' when cooked with oil instead of ghee.</p>' : '') +
       (r.tip ? '<div class="banner info"><b>Shortcut:</b> ' + esc(r.tip) + '</div>' : '') + '<h2>Ingredients</h2><ul class="ming">' + r.ing.map(i => '<li><span>' + esc(i[2]) + '</span><em>' + amount(i[0], i[1]) + '</em></li>').join('') + '</ul><h2>Steps</h2><ol class="cues">' + r.steps.map(s => '<li>' + esc(s) + '</li>').join('') + '</ol>' +
       '<label class="f" for="m-logslot">Ate this today?</label><div class="row"><select id="m-logslot" class="grow">' + SLOTS.map(s => '<option value="' + s[0] + '"' + (s[0] === slot ? ' selected' : '') + '>' + s[1] + '</option>').join('') + '</select><button type="button" class="btn" id="m-log">Log it</button></div>' +
       '<button type="button" class="btn block" data-close style="margin-top:10px">Close</button>', el => {
@@ -278,6 +284,7 @@
     if (a === 'plansub') { planSub = v; return top(); }
     if (a === 'week') { weekSel = v; }
     else if (a === 'filter') { filter = v; }
+    else if (a === 'diet') { if (!diet.delete(v)) diet.add(v); }
     else if (a === 'date') { const n = addDays(k, +v); viewDate = n >= today() ? null : n; }
     else if (a === 'open') { viewDate = v === today() ? null : v; sub = 'today'; return top(); }
     else if (a === 'add') return logDialog(k, v);
@@ -324,6 +331,6 @@
     exportData: () => M,
     dayCount: data => (isObj(data) && isObj(data.days) ? Object.keys(data.days).length : 0),
     importData,
-    clear() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } M = normalize(null); viewDate = weekSel = null; sub = 'today'; }
+    clear() { try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ } M = normalize(null); viewDate = weekSel = null; sub = 'today'; diet.clear(); }
   };
 })();
