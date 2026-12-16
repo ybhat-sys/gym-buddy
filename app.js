@@ -1137,7 +1137,7 @@ function liveInfo(card, setIdx) {
 function emitLive(card, setIdx) { const info = liveInfo(card, setIdx); if (info) emit('live', info); }
 
 /* ------------------------------------------------------------------ origin story pop-up */
-const STORY_KEY = 'gymbuddy.storySeen';
+const STORY_KEY = 'gymbuddy.storySeen.v2'; /* bump when the story text changes so everyone sees it once more */
 const story = $('#story');
 function openStory() {
   if (story.open) return;
