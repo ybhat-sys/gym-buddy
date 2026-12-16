@@ -582,7 +582,7 @@ function renderWorkout(v) {
 
   html += '<div class="banner info"><b>Level-up rule:</b> Hit the top of the rep range on all sets with good form → ' + (travel ? 'go up a band level' : 'add weight') + ' next time. Ticking a set pre-fills the target reps (shown in italics) — tap the box and type to change it if you did fewer.</div>' +
     '<button class="btn primary block" data-act="finish" style="margin-top:12px">Done &amp; dusted!</button>' +
-    '<p class="footer-note">Ribs down, tailbone tucked, glutes squeezed. This plan is not a substitute for a physical therapist.</p>';
+    '<p class="footer-note motiv">' + esc(dailyLine()) + '</p><p class="footer-note disc">Not a substitute for a physical therapist.</p>';
   v.innerHTML = html;
   save(); updateCounts(); updateElapsed(); renderIT();
 }
@@ -849,6 +849,22 @@ function editDialog(id) {
 }
 
 /* ------------------------------------------------------------------ library */
+const DAILY_LINES = [
+  'Strong today, so you can keep doing what you love for decades.',
+  'You\u2019re not training for a number. You\u2019re training for energy, ease and a body that keeps saying yes.',
+  'Every rep is a thank-you to the body that carries you.',
+  'Strength is how you age on your own terms.',
+  'Today\u2019s session is an investment in your 80-year-old self.',
+  'Steady beats intense. Showing up is the whole game.',
+  'Healthy heart, steady energy, strong bones \u2014 built one lunch break at a time.',
+  'Move well, feel good, keep going.',
+  'Your body has done so much for you. This is how you honor it.',
+  'Consistency is a love language.'
+];
+function dailyLine() {
+  const d = new Date(), day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+  return DAILY_LINES[day % DAILY_LINES.length];
+}
 function renderLibrary(v) {
   const cats = []; Object.keys(EX).forEach(id => { const c = EX[id].cat; if (cats.indexOf(c) < 0) cats.push(c); });
   let h = '<h2 style="margin-top:4px">Exercise library</h2><input type="text" id="libq" placeholder="Search exercises…" style="margin-bottom:8px">';
