@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 
-var PILOT = ['band-lateral-walk', 'bench-press', 'bird-dog', 'bridge-march', 'bulgarian-split-squat', 'cat-cow', 'dead-bug', 'glute-bridge', 'goblet-squat', 'hip-thrust', 'one-arm-row', 'rdl', 'single-leg-bridge', 'step-up'];
+var PILOT = ['band-lateral-walk', 'bench-press', 'bird-dog', 'bridge-march', 'bulgarian-split-squat', 'cat-cow', 'clamshell', 'dead-bug', 'face-pull', 'glute-bridge', 'goblet-squat', 'half-kneeling-press', 'hip-thrust', 'nerve-glide', 'one-arm-row', 'pallof-press', 'rdl', 'single-leg-bridge', 'step-up', 'suitcase-carry'];
 var PAUSE_LABEL = 'Pause animation', PLAY_LABEL = 'Play animation';
 
 function hasVideo(id) { return PILOT.indexOf(id) >= 0; }
