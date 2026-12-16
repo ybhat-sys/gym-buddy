@@ -105,7 +105,32 @@ const EX = {
     mistake: 'Seat too low or rounding the back while grinding hard.' },
   'easy-walk': { name: 'Easy walk', cat: 'Conditioning',
     cues: ['Walk tall, ribs down, glutes engaged.', 'Easy pace — you can talk comfortably.', 'Relaxed arms, eyes forward.'],
-    mistake: 'Slouching forward or over-striding.' }
+    mistake: 'Slouching forward or over-striding.' },
+
+  'banded-glute-bridge': { name: 'Banded glute bridge', cat: 'Travel / mini band',
+    cues: ['Band just above the knees, feet hip-width.', 'Press knees gently out, tuck the tailbone, lift.', 'Squeeze your glutes at the top, then lower with control.'],
+    mistake: 'Letting the knees fall in, or arching the low back to lift higher.' },
+  'banded-squat': { name: 'Banded squat to chair / bed edge', cat: 'Travel / mini band',
+    cues: ['Band above the knees, chair or bed edge behind you.', 'Sit back until you lightly touch, knees tracking over toes.', 'Chest tall, ribs down, stand through the whole foot.'],
+    mistake: 'Knees caving inward, or flopping down onto the seat.' },
+  'monster-walk': { name: 'Banded monster walk', cat: 'Travel / mini band',
+    cues: ['Band above the knees, slight squat.', 'Small diagonal steps forward, then back the same way.', 'Keep the band taut and your head at one height.'],
+    mistake: 'Big waddling steps that let the knees cave in or the torso sway.' },
+  'banded-single-leg-bridge': { name: 'Banded single-leg glute bridge', cat: 'Travel / mini band',
+    cues: ['Band above the knees, one foot planted, other knee lifted.', 'Tuck the tailbone and drive through the planted heel.', 'Hips level, pause a second at the top.'],
+    mistake: 'Letting the free side drop, or arching the back to get higher.' },
+  'donkey-kick': { name: 'Banded donkey kick', cat: 'Travel / mini band',
+    cues: ['Hands under shoulders, knees under hips, band above knees.', 'Keep the knee bent and press the heel up, ribs down.', 'Stop when the thigh is about level with your back.', 'Back or leg flaring? Skip these and do extra glute bridges.'],
+    mistake: 'Arching the low back to kick higher.' },
+  'fire-hydrant': { name: 'Banded fire hydrant', cat: 'Travel / mini band',
+    cues: ['On hands and knees, band just above the knees.', 'Lift the bent knee out to the side, only as far as hips stay level.', 'Lower slowly; press the floor away with your hands.'],
+    mistake: 'Rolling the whole body to one side to get the knee higher.' },
+  'side-lying-leg-raise': { name: 'Side-lying banded leg raise', cat: 'Travel / mini band',
+    cues: ['Lie on your side, hips stacked, band above knees or ankles.', 'Lift the straight top leg slightly behind you, toes forward.', 'A small, slow lift is plenty.'],
+    mistake: 'Toes turning up and hips rolling back to lift higher.' },
+  'band-pull-apart': { name: 'Mini-band pull-apart', cat: 'Travel / mini band',
+    cues: ['Band around wrists, arms straight in front at shoulder height.', 'Pull apart, drawing shoulder blades back and together.', 'Return slowly, ribs down.'],
+    mistake: 'Shrugging toward the ears or leaning back.' }
 };
 const exName = id => (EX[id] && EX[id].name) || id;
 
@@ -169,8 +194,25 @@ const DAYS = {
     { title: 'Extra stretching — 5 min', items: [
       { id: 'childs-pose', name: '5 min extra stretching (hip flexors, figure-4, child’s pose)', sets: 1, checkOnly: true, dose: '5 min' }
     ] }
-  ] }
+  ] },
+  T: { title: 'Travel Day ✈ · Mini band only', blocks: [{ title: 'Main event · supersets, rest 30–45s', items: [
+    { id: 'banded-glute-bridge', tag: '1a', sets: 3, rmin: 15, rmax: 15, banded: true },
+    { id: 'dead-bug', tag: '1b', sets: 3, rmin: 8, rmax: 8, per: '/side' },
+    { id: 'banded-squat', tag: '2a', sets: 3, rmin: 12, rmax: 12, banded: true },
+    { id: 'clamshell', tag: '2b', sets: 3, rmin: 15, rmax: 15, per: '/side', banded: true },
+    { id: 'monster-walk', tag: '3a', sets: 2, rmin: 10, rmax: 10, per: ' steps each way', hdr: 'Steps each way', banded: true },
+    { id: 'banded-single-leg-bridge', tag: '3b', sets: 2, rmin: 10, rmax: 10, per: '/side', banded: true },
+    { id: 'donkey-kick', tag: '4a', sets: 2, rmin: 12, rmax: 12, per: '/side', banded: true },
+    { id: 'fire-hydrant', tag: '4b', sets: 2, rmin: 12, rmax: 12, per: '/side', banded: true },
+    { id: 'side-lying-leg-raise', tag: '5a', sets: 2, rmin: 15, rmax: 15, per: '/side', banded: true },
+    { id: 'band-pull-apart', tag: '5b', sets: 2, rmin: 15, rmax: 15, banded: true }
+  ] }] }
 };
+
+/* Travel Day ('T') sits outside the A–E rotation but counts like any other workout. */
+const TRAVEL = 'T';
+const BANDS = ['light', 'medium', 'heavy'];
+const dayName = k => k === TRAVEL ? 'Travel Day ✈' : 'Day ' + k;
 
 const PRESETS = {
   treadmill: { name: 'Curved treadmill', img: 'curved-treadmill', work: 30, rest: 90, rounds: 7, wl: 'HARD', rl: 'WALK', tip: '30s hard / 90s walk × 6–7' },
@@ -186,6 +228,8 @@ function flareBlocks(day, blocks) {
     return Object.assign({}, b, { items: b.items.map(it => {
       if (it.id === 'rdl') return { id: 'glute-bridge', tag: it.tag, name: 'Glute bridge (flare swap for RDL)', sets: 3, rmin: 12, rmax: 12, flareSwap: true };
       if (it.id === 'bulgarian-split-squat') return { id: 'bird-dog', tag: it.tag, name: 'Bird dog (flare swap for split squat)', sets: 3, rmin: 8, rmax: 8, per: '/side', flareSwap: true };
+      if (it.id === 'donkey-kick') return { id: 'glute-bridge', tag: it.tag, name: 'Glute bridge (flare swap for donkey kick)', sets: 2, rmin: 12, rmax: 12, flareSwap: true };
+      if (it.id === 'monster-walk') return { id: 'bird-dog', tag: it.tag, name: 'Bird dog (flare swap for monster walk)', sets: 2, rmin: 8, rmax: 8, per: '/side', flareSwap: true };
       if (it.walkOnlyName) return Object.assign({}, it, { name: it.walkOnlyName, flareSwap: true });
       return it;
     }) });
@@ -228,7 +272,7 @@ const sessionsSorted = () => S.sessions.slice().sort((a, b) => new Date(a.date) 
 const seq = () => S.settings.daysPerWeek === 5 ? ['A', 'B', 'C', 'D', 'E'] : ['A', 'B', 'C', 'D'];
 
 function nextDay() {
-  const s = sessionsSorted(); if (!s.length) return 'A';
+  const s = sessionsSorted().filter(x => x.day !== TRAVEL); if (!s.length) return 'A';
   const q = seq(); const i = q.indexOf(s[s.length - 1].day);
   return i < 0 ? 'A' : q[(i + 1) % q.length];
 }
@@ -364,6 +408,25 @@ function readyToAdd(ex) {
   return d.length >= (e.planSets || 1) && d.every(s => +s.r >= e.rmax);
 }
 
+function lastBandEntry(ex) {
+  const s = sessionsSorted();
+  for (let i = s.length - 1; i >= 0; i--) {
+    const e = (s[i].entries || []).find(x => x.ex === ex && x.banded && (x.sets || []).some(z => z.done));
+    if (e) return e;
+  }
+  return null;
+}
+const lastBand = ex => (lastBandEntry(ex) || {}).band || '';
+/* null = not ready; otherwise the text to suggest. */
+function bandLevelUp(ex) {
+  const e = lastBandEntry(ex); if (!e || !e.rmax) return null;
+  const d = e.sets.filter(s => s.done);
+  if (d.length < (e.planSets || 1) || !d.every(s => +s.r >= e.rmax)) return null;
+  if (!e.band) return 'try the next band up';
+  const next = BANDS[BANDS.indexOf(e.band) + 1];
+  return next ? 'try ' + next + ' band' : null;
+}
+
 /* ------------------------------------------------------------------ draft */
 function hasActivity(d) {
   if (!d) return false;
@@ -373,6 +436,7 @@ function hasActivity(d) {
 }
 function ensureDraft(day) {
   if (!S.draft || S.draft.day !== day) S.draft = { day, startTs: null, sets: {}, checks: {}, cardio: 'treadmill' };
+  if (!S.draft.band) S.draft.band = {};
   return S.draft;
 }
 function startIfNeeded() { if (S.draft && !S.draft.startTs) { S.draft.startTs = Date.now(); updateElapsed(); } }
@@ -414,7 +478,8 @@ function exerciseCard(it, uidKey, section, d) {
   const thumb = MOTION.hasVideo(it.id) ? MOTION.thumbHTML(it.id, name, MOTION.reducedMotion()) : '<button class="thumb" data-zoom="' + it.id + '" aria-label="Enlarge picture of ' + esc(name) + '"><img src="' + IMG(it.id) + '" alt="' + esc(name) + ' form" loading="lazy"></button>';
   const hold = it.secs && section !== 'main' ? '<button class="btn small" data-hold="' + (it.secs) + '" data-label="' + esc(name) + '">⏱ ' + it.secs + 's</button>' : (it.hold ? '<button class="btn small" data-hold="' + it.hold + '" data-label="' + esc(name) + '">⏱ ' + it.hold + 's</button>' : '');
   const flare = it.flareSwap ? '<span class="badge warn">Flare swap</span> ' : '';
-  const upBadge = it.weighted && readyToAdd(it.id) ? ' <span class="badge up">Ready to level up ↑</span>' : '';
+  const lvl = it.banded ? bandLevelUp(it.id) : null;
+  const upBadge = it.weighted && readyToAdd(it.id) ? ' <span class="badge up">Ready to level up ↑</span>' : (lvl ? ' <span class="badge up">Ready to level up ↑ ' + lvl + '</span>' : '');
 
   /* checklist style: warm-up, cool-down and check-only blocks */
   if (section !== 'main' || it.checkOnly) {
@@ -436,7 +501,7 @@ function exerciseCard(it, uidKey, section, d) {
   const sets = d.sets[key] || (d.sets[key] = Array.from({ length: it.sets }, () => ({ w: it.weighted ? lastWeight(it.id) : '', r: '', done: false })));
   const unitLbl = unit();
   const lw = it.weighted ? lastWeight(it.id) : '';
-  let rows = '<div class="sets' + (it.weighted ? '' : ' noweight') + '"><span class="hd">Set</span>' + (it.weighted ? '<span class="hd">Weight (' + unitLbl + ')</span>' : '') + '<span class="hd">' + (it.secs ? 'Secs' : 'Reps') + (it.per ? ' per side' : '') + '</span><span class="hd">✓</span>';
+  let rows = '<div class="sets' + (it.weighted ? '' : ' noweight') + '"><span class="hd">Set</span>' + (it.weighted ? '<span class="hd">Weight (' + unitLbl + ')</span>' : '') + '<span class="hd">' + (it.hdr || (it.secs ? 'Secs' : 'Reps') + (it.per ? ' per side' : '')) + '</span><span class="hd">✓</span>';
   sets.forEach((s, i) => {
     rows += '<span class="n">' + (i + 1) + '</span>' +
       (it.weighted ? '<input type="number" inputmode="decimal" step="0.5" min="0" class="setw" data-key="' + key + '" data-i="' + i + '" value="' + wFmt(s.w) + '" placeholder="' + unitLbl + '" aria-label="Set ' + (i + 1) + ' weight">' : '') +
@@ -444,6 +509,11 @@ function exerciseCard(it, uidKey, section, d) {
       '<input type="checkbox" class="cnt setdone" data-key="' + key + '" data-i="' + i + '"' + (s.done ? ' checked' : '') + ' aria-label="Set ' + (i + 1) + ' done">';
   });
   rows += '</div>';
+  if (it.banded) {
+    if (d.band[key] === undefined) d.band[key] = lastBand(it.id);
+    rows += '<div class="bandrow"><span class="hd">Band</span><div class="seg" role="group" aria-label="Band level for ' + esc(name) + '">' +
+      BANDS.map(b => '<button type="button" data-band="' + b + '" data-key="' + key + '" class="' + (d.band[key] === b ? 'sel' : '') + '" aria-pressed="' + (d.band[key] === b) + '">' + b.charAt(0).toUpperCase() + b.slice(1) + '</button>').join('') + '</div></div>';
+  }
   const last = it.weighted && lw ? '<div class="small muted">Last time: ' + wFmt(lw) + ' ' + unitLbl + '</div>' : '';
   return '<div class="card" data-card="' + key + '"><div class="ex">' + thumb + '<div class="body"><h3>' + (it.tag ? '<span class="tag">' + it.tag + '</span>' : '') + esc(name) + '</h3>' +
     '<div class="dose">' + esc(doseText(it)) + '</div>' + upBadge + last + (hold ? '<div style="margin-top:6px">' + hold + '</div>' : '') + '</div></div>' + rows + tips + '</div>';
@@ -467,7 +537,9 @@ function cardioBlock(d) {
 
 function renderWorkout(v) {
   const q = seq(); const nd = nextDay();
-  if (!viewDay || (!DAYS[viewDay])) viewDay = (S.draft && S.draft.day) || nd;
+  /* a Travel Day that was only peeked at doesn't stick: next visit opens the rotation again */
+  if (!viewDay || (!DAYS[viewDay])) viewDay = (S.draft && (S.draft.day !== TRAVEL || hasActivity(S.draft)) && S.draft.day) || nd;
+  const travel = viewDay === TRAVEL;
   const d = ensureDraft(viewDay);
   d.flare = S.settings.flare;
   const day = DAYS[viewDay];
@@ -482,11 +554,14 @@ function renderWorkout(v) {
     return '<button class="chip' + (k === viewDay ? ' sel' : '') + (doneThisWeek.has(k) ? ' done' : '') + '" data-day="' + k + '">' + k + '<small>' + (k === nd ? 'NEXT' : opt ? 'optional' : '&nbsp;') + '</small></button>';
   }).join('');
 
-  let html = '<div id="social-live"></div><div class="chips" role="tablist" aria-label="Pick workout day">' + strip + '</div>' +
-    '<div class="sec-title"><h2 style="margin:4px 0">Day ' + viewDay + ' · ' + esc(day.title) + '</h2></div>' +
-    '<div class="card"><div class="switch"><label for="flare"><b>Flare-up day</b><div class="small muted">Swaps RDL, rower &amp; split squat for gentler moves</div></label>' +
+  const travelPick = '<button class="chip travel' + (travel ? ' sel' : '') + (doneThisWeek.has(TRAVEL) ? ' done' : '') + '" data-day="' + TRAVEL + '" aria-pressed="' + travel + '">' +
+    '<span>Travel Day ✈</span><small>Mini band only · hotel-room friendly</small></button>';
+  let html = '<div id="social-live"></div><div class="chips" role="tablist" aria-label="Pick workout day">' + strip + '</div>' + travelPick +
+    '<div class="sec-title"><h2 style="margin:4px 0">' + (travel ? '' : 'Day ' + viewDay + ' · ') + esc(day.title) + '</h2></div>' +
+    '<div class="card"><div class="switch"><label for="flare"><b>Flare-up day</b><div class="small muted">' + (travel ? 'Swaps donkey kicks &amp; monster walk' : 'Swaps RDL, rower &amp; split squat') + ' for gentler moves</div></label>' +
     '<input type="checkbox" id="flare"' + (S.settings.flare ? ' checked' : '') + '></div></div>' +
-    (S.settings.flare ? '<div class="banner flare"><b>Flare-up day is on.</b> Skipping RDL, rower &amp; Bulgarian split squat. Today is gentle walking, bridges, bird dogs, dead bugs and nerve glides — be kind to your body.</div>' : '') +
+    (S.settings.flare ? '<div class="banner flare"><b>Flare-up day is on.</b> ' + (travel ? 'Skipping donkey kicks &amp; monster walk. Bridges and bird dogs step in — be kind to your body.' : 'Skipping RDL, rower &amp; Bulgarian split squat. Today is gentle walking, bridges, bird dogs, dead bugs and nerve glides — be kind to your body.') + '</div>' : '') +
+    (travel && !S.settings.flare ? '<div class="banner info">✈ <b>Travel sciatica note:</b> skip donkey kicks if your back or leg flares — swap in extra glute bridges.</div>' : '') +
     '<div class="banner warn"><b>Sciatica safety:</b> stop if pain shoots down your leg or you feel numbness or tingling — no heroics today.</div>' +
     '<div class="card row"><span id="elapsed" class="grow"><b>Not started</b></span><button id="startbtn" class="btn primary small" data-act="start">Let’s go ✦</button></div>';
 
@@ -504,7 +579,7 @@ function renderWorkout(v) {
   html += '<div data-sec="cool"><div class="sec-title"><h2>Cool-down · 5 min</h2><span class="badge" id="cnt-cool"></span></div>' +
     cool.map((it, i) => exerciseCard(it, 'c' + i + ':' + it.id, 'cool', d)).join('') + '</div>';
 
-  html += '<div class="banner info"><b>Level-up rule:</b> Hit the top of the rep range on all sets with good form → add weight next time. Ticking a set pre-fills the target reps (shown in italics) — tap the box and type to change it if you did fewer.</div>' +
+  html += '<div class="banner info"><b>Level-up rule:</b> Hit the top of the rep range on all sets with good form → ' + (travel ? 'go up a band level' : 'add weight') + ' next time. Ticking a set pre-fills the target reps (shown in italics) — tap the box and type to change it if you did fewer.</div>' +
     '<button class="btn primary block" data-act="finish" style="margin-top:12px">Done &amp; dusted!</button>' +
     '<p class="footer-note">Ribs down, tailbone tucked, glutes squeezed. This plan is not a substitute for a physical therapist.</p>';
   v.innerHTML = html;
@@ -537,6 +612,13 @@ document.addEventListener('click', e => {
     else if (a === 'rounds+') { IT.rounds = Math.min(15, IT.rounds + 1); renderIT(); } else if (a === 'rounds-') { IT.rounds = Math.max(1, IT.rounds - 1); renderIT(); }
     return;
   }
+  const bd = t.closest('[data-band]');
+  if (bd && S.draft) {
+    const k = bd.dataset.key; S.draft.band = S.draft.band || {};
+    S.draft.band[k] = S.draft.band[k] === bd.dataset.band ? '' : bd.dataset.band; save();
+    $$('[data-band]', bd.parentNode).forEach(x => { const on = x.dataset.band === S.draft.band[k]; x.classList.toggle('sel', on); x.setAttribute('aria-pressed', on); });
+    return;
+  }
   const hold = t.closest('[data-hold]'); if (hold) return startCountdown(hold.dataset.label, +hold.dataset.hold);
   const act = t.closest('[data-act]');
   if (act) {
@@ -559,7 +641,7 @@ document.addEventListener('change', e => {
     s.done = t.checked; startIfNeeded();
     if (t.checked && (s.r === '' || s.r == null) && it) { s.r = it.secs && it.rmin !== it.rmax ? it.rmin : it.rmax; const ri = $('.setr[data-key="' + t.dataset.key + '"][data-i="' + t.dataset.i + '"]'); if (ri) { ri.value = s.r; ri.classList.add('auto'); } }
     if (t.checked) toast('Nailed it ✓');
-    if (t.checked && S.settings.autoRest) startCountdown('Rest', S.settings.restSecs);
+    if (t.checked && S.settings.autoRest) startCountdown('Rest', S.draft.day === TRAVEL ? Math.min(45, S.settings.restSecs) : S.settings.restSecs);
     save(); updateCounts(); emitLive(t.closest('[data-card]'), +t.dataset.i); return;
   }
 });
@@ -592,7 +674,7 @@ function finishDialog() {
   const entries = buildEntries();
   if (!entries.length && !Object.values(S.draft.checks).some(Boolean) && !confirm('Nothing is ticked yet. Save an empty session anyway?')) return;
   const mins = Math.max(1, Math.round(elapsedSec() / 60));
-  openDlg('<h2 style="margin-top:0">Finish Day ' + S.draft.day + '</h2>' +
+  openDlg('<h2 style="margin-top:0">Finish ' + dayName(S.draft.day) + '</h2>' +
     '<label class="f">Duration (minutes)</label><input type="number" class="plain" id="f-min" min="0" inputmode="numeric" value="' + mins + '">' +
     '<label class="f">Pain level during / after (optional)</label>' + painPicker(null) +
     '<div class="banner warn small">Pain shooting down your leg, numbness or tingling? Stop and consider seeing your physical therapist.</div>' +
@@ -624,8 +706,10 @@ function buildEntries() {
     const arr = d.sets[key]; if (!arr) return;
     const keep = arr.filter(s => s.done || (s.r !== '' && s.r != null));
     if (!keep.length) return;
-    out.push({ ex: it.id, planSets: it.sets, rmax: it.rmax, weighted: !!it.weighted, secs: !!it.secs,
-      sets: keep.map(s => ({ w: it.weighted && s.w !== '' && s.w != null ? +(+s.w).toFixed(2) : null, r: s.r === '' ? null : +s.r, done: !!s.done })) });
+    const en = { ex: it.id, planSets: it.sets, rmax: it.rmax, weighted: !!it.weighted, secs: !!it.secs,
+      sets: keep.map(s => ({ w: it.weighted && s.w !== '' && s.w != null ? +(+s.w).toFixed(2) : null, r: s.r === '' ? null : +s.r, done: !!s.done })) };
+    if (it.banded) { en.banded = true; en.band = (d.band || {})[key] || null; }
+    out.push(en);
   }));
   return out;
 }
@@ -678,13 +762,13 @@ function renderProgress(v) {
 
   /* calendar */
   const y = calMonth.getFullYear(), m = calMonth.getMonth(); const first = new Date(y, m, 1); const lead = (first.getDay() + 6) % 7; const dim = new Date(y, m + 1, 0).getDate();
-  const byDay = {}; S.sessions.forEach(s => { const k = dkey(new Date(s.date)); (byDay[k] = byDay[k] || []).push(s.day); });
+  const byDay = {}; S.sessions.forEach(s => { const k = dkey(new Date(s.date)); (byDay[k] = byDay[k] || []).push(s.day === TRAVEL ? '✈' : s.day); });
   h += '<h2>Calendar</h2><div class="card"><div class="row" style="justify-content:space-between"><button class="btn small" data-cal="-1" aria-label="Previous month">‹</button><b>' + calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) + '</b><button class="btn small" data-cal="1" aria-label="Next month">›</button></div><div class="spacer"></div><div class="cal">' +
     ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => '<div class="dow">' + x + '</div>').join('');
   for (let i = 0; i < lead; i++) h += '<div class="d off"></div>';
   const tk = dkey(new Date());
   for (let d = 1; d <= dim; d++) { const k = y + '-' + pad(m + 1) + '-' + pad(d); const has = byDay[k];
-    h += '<div class="d' + (has ? ' has' : '') + (k === tk ? ' today' : '') + '"' + (has ? ' title="Day ' + has.join(', ') + '"' : '') + '>' + d + (has ? '<small>' + has.join('') + '</small>' : '') + '</div>'; }
+    h += '<div class="d' + (has ? ' has' : '') + (k === tk ? ' today' : '') + '"' + (has ? ' title="' + has.map(x => x === '✈' ? 'Travel Day' : 'Day ' + x).join(', ') + '"' : '') + '>' + d + (has ? '<small>' + has.join('') + '</small>' : '') + '</div>'; }
   h += '</div></div>';
 
   /* weight chart */
@@ -709,9 +793,9 @@ function renderProgress(v) {
       const nm = esc(exName(en.ex));
       if (en.checkOnly) return '<li>' + nm + ': ✓ ×' + en.sets.length + '</li>';
       const parts = en.sets.map(z => (en.weighted && z.w ? toDisp(z.w) + '×' : '') + (z.r == null ? '–' : z.r) + (z.done ? '' : '?'));
-      return '<li>' + nm + ': ' + parts.join(', ') + (en.weighted ? ' <span class="muted">' + unit() + '</span>' : '') + '</li>';
+      return '<li>' + nm + ': ' + parts.join(', ') + (en.weighted ? ' <span class="muted">' + unit() + '</span>' : '') + (en.band ? ' <span class="muted">· ' + esc(en.band) + ' band</span>' : '') + '</li>';
     }).join('');
-    h += '<div class="card hist"><div class="top"><div><b>' + fmtDate(s.date) + '</b> · Day ' + esc(s.day) + (s.flare ? ' <span class="badge warn">flare</span>' : '') + '<div class="small muted">' + esc((DAYS[s.day] || {}).title || '') + ' · ' + Math.round((s.durationSec || 0) / 60) + ' min</div></div>' + pc + '</div>' +
+    h += '<div class="card hist"><div class="top"><div><b>' + fmtDate(s.date) + '</b> · ' + esc(dayName(s.day)) + (s.flare ? ' <span class="badge warn">flare</span>' : '') + '<div class="small muted">' + esc((DAYS[s.day] || {}).title || '') + ' · ' + Math.round((s.durationSec || 0) / 60) + ' min</div></div>' + pc + '</div>' +
       (s.notes ? '<div class="small" style="margin-top:6px">“' + esc(s.notes) + '”</div>' : '') +
       '<details class="tips"><summary>Details</summary><ul class="cues">' + (lines || '<li class="muted">No sets recorded</li>') + '</ul></details>' +
       '<div class="row"><button class="btn small grow" data-edit="' + s.id + '">Edit</button><button class="btn small danger grow" data-del="' + s.id + '">Delete</button></div></div>';
@@ -738,10 +822,10 @@ function editDialog(id) {
       rows += '<span class="n">' + (si + 1) + '</span>' + (en.weighted ? '<input type="number" inputmode="decimal" step="0.5" data-e="' + ei + '.' + si + '.w" data-orig="' + (z.w ? toDisp(z.w) : '') + '" value="' + (z.w ? toDisp(z.w) : '') + '">' : '') +
         '<input type="number" inputmode="numeric" data-e="' + ei + '.' + si + '.r" value="' + (z.r == null ? '' : z.r) + '"><input type="checkbox" data-e="' + ei + '.' + si + '.d"' + (z.done ? ' checked' : '') + '>';
     });
-    rows += '</div></div>';
+    rows += '</div>' + (en.banded ? '<label class="f">Band level</label><select data-eband="' + ei + '">' + [''].concat(BANDS).map(b => '<option value="' + b + '"' + (b === (en.band || '') ? ' selected' : '') + '>' + (b || 'not logged') + '</option>').join('') + '</select>' : '') + '</div>';
   });
   openDlg('<h2 style="margin-top:0">Edit workout</h2><label class="f">Date</label><input type="date" id="e-date" value="' + dkey(d) + '">' +
-    '<label class="f">Day</label><select id="e-day">' + Object.keys(DAYS).map(k => '<option value="' + k + '"' + (k === s.day ? ' selected' : '') + '>Day ' + k + ' — ' + esc(DAYS[k].title) + '</option>').join('') + '</select>' +
+    '<label class="f">Day</label><select id="e-day">' + Object.keys(DAYS).map(k => '<option value="' + k + '"' + (k === s.day ? ' selected' : '') + '>' + (k === TRAVEL ? esc(DAYS[k].title) : 'Day ' + k + ' — ' + esc(DAYS[k].title)) + '</option>').join('') + '</select>' +
     '<label class="f">Duration (minutes)</label><input type="number" class="plain" id="e-min" value="' + Math.round((s.durationSec || 0) / 60) + '">' +
     '<label class="f">Pain level (optional)</label>' + painPicker(s.pain) +
     '<label class="f">Notes</label><textarea id="e-notes">' + esc(s.notes || '') + '</textarea>' +
@@ -757,6 +841,7 @@ function editDialog(id) {
         const [ei, si, f] = inp.dataset.e.split('.'); const z = s.entries[+ei].sets[+si];
         if (f === 'd') z.done = inp.checked; else if (f === 'r') z.r = inp.value === '' ? null : +inp.value; else if (inp.value !== inp.dataset.orig) z.w = inp.value === '' ? null : +fromDisp(+inp.value).toFixed(2);
       });
+      $$('[data-eband]', root).forEach(sel => { s.entries[+sel.dataset.eband].band = sel.value || null; });
       save(); emit('session-saved', { session: s }); dlg.close(); render(); toast('Saved ✓');
     });
   });

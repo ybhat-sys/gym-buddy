@@ -58,6 +58,12 @@ button,.btn{font:inherit}
 .chip.sel small{color:var(--ink)}
 .chip.done::after{content:"✓";color:var(--ok);font-size:12px;font-weight:700}
 .chip.rest{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.chip.travel{width:calc(100% - 8px);margin:0 4px 8px;min-height:52px;background:var(--blue);font-size:18px;flex-direction:row;flex-wrap:wrap;column-gap:10px;letter-spacing:.04em}
+.chip.travel small{font-size:12px;color:var(--ink)}
+.chip.travel.sel{background:var(--lav)}
+.bandrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.bandrow .hd{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;min-width:34px}
+.bandrow .seg button{min-height:40px;padding:0 14px;font-size:14px}
 .badge{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;padding:2px 10px;border-radius:99px;background:var(--lav);color:var(--ink);border:1px solid var(--ink)}
 .badge.up{background:var(--mint);color:#14472e}
 .badge.warn{background:var(--butter);color:var(--warn)}

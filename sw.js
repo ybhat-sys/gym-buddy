@@ -3,7 +3,7 @@
    Motion pilot videos (media-demos/*.mp4) are NOT precached: on first play the page posts
    {type:'cache-media', url} and the full file is stored in MEDIA_CACHE. Cached videos are served
    with proper 206 Range responses so they play offline. MEDIA_CACHE survives version cleanup. */
-const VERSION = 'gym-buddy-v10';
+const VERSION = 'gym-buddy-v11';
 const MEDIA_CACHE = 'gym-buddy-media-v1';
 const MEDIA_RE = /\/media-demos\/[a-z0-9-]+\.mp4$/;
 const FILES = ['./', 'index.html', 'motion.js', 'app.js', 'social.js', 'firebase-config.js', 'styles.css', 'manifest.json', 'fonts/oswald.woff2',
@@ -39,6 +39,14 @@ const FILES = ['./', 'index.html', 'motion.js', 'app.js', 'social.js', 'firebase
   'images/side-plank.png',
   'images/single-leg-bridge.png',
   'images/step-up.png',
+  'images/band-pull-apart.png',
+  'images/banded-glute-bridge.png',
+  'images/banded-single-leg-bridge.png',
+  'images/banded-squat.png',
+  'images/donkey-kick.png',
+  'images/fire-hydrant.png',
+  'images/monster-walk.png',
+  'images/side-lying-leg-raise.png',
   'images/suitcase-carry.png'];
 
 /* Parse a single-range "Range" header against a known size. Returns {start,end} (inclusive),
