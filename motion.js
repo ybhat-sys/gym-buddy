@@ -4,7 +4,7 @@
 (function (root) {
 'use strict';
 
-var PILOT = ['band-lateral-walk', 'band-pull-apart', 'banded-glute-bridge', 'banded-single-leg-bridge', 'banded-squat', 'bench-press', 'bird-dog', 'bridge-march', 'bulgarian-split-squat', 'cat-cow', 'clamshell', 'dead-bug', 'donkey-kick', 'face-pull', 'fire-hydrant', 'glute-bridge', 'goblet-squat', 'half-kneeling-press', 'hip-thrust', 'monster-walk', 'nerve-glide', 'one-arm-row', 'pallof-press', 'rdl', 'side-lying-leg-raise', 'single-leg-bridge', 'step-up', 'suitcase-carry'];
+var PILOT = ['band-lateral-walk', 'band-pull-apart', 'banded-bicep-curl', 'banded-external-rotation', 'banded-face-pull', 'banded-glute-bridge', 'banded-overhead-press', 'banded-single-leg-bridge', 'banded-squat', 'banded-y-raise', 'bench-press', 'bird-dog', 'bridge-march', 'bulgarian-split-squat', 'cat-cow', 'chair-dip', 'clamshell', 'dead-bug', 'donkey-kick', 'face-pull', 'fire-hydrant', 'glute-bridge', 'goblet-squat', 'half-kneeling-press', 'hip-thrust', 'incline-mountain-climber', 'incline-push-up', 'low-impact-skater', 'march-high-knees', 'monster-walk', 'nerve-glide', 'one-arm-row', 'pallof-press', 'plank-shoulder-tap', 'rdl', 'side-lying-leg-raise', 'single-leg-bridge', 'squat-to-reach', 'step-up', 'suitcase-carry'];
 var PAUSE_LABEL = 'Pause animation', PLAY_LABEL = 'Play animation';
 
 function hasVideo(id) { return PILOT.indexOf(id) >= 0; }
